@@ -980,9 +980,10 @@ details summary{cursor:pointer;margin-top:12px}
    <div class="card m-pla">
     <div class="row"><div><label style="margin-top:0">População alvo (plantas/ha)</label><input id="pAlvo" inputmode="numeric" placeholder="Ex: 280000"></div><div><label style="margin-top:0">Espaçamento entre linhas (m)</label><input id="pEsp" inputmode="decimal" placeholder="Ex: 0,50"></div></div>
     <label>Como lançar</label>
-    <div class="seg" id="pModo"><button type="button" data-v="dist" class="on">Distância entre plantas</button><button type="button" data-v="cont">Só contagem</button></div>
+    <div class="seg" id="pModo"><button type="button" data-v="trena" class="on">Trena (posição)</button><button type="button" data-v="dist">Entre plantas</button><button type="button" data-v="cont">Só contagem</button></div>
     <div id="pDistBox">
-     <label>Distância até a próxima planta (cm)</label>
+     <label id="pDLbl">Posição de cada planta na trena (cm)</label>
+     <div class="muted" id="pDDica" style="font-size:12.5px;margin:-2px 0 6px">Zere a trena numa planta e lance onde cai cada planta seguinte: 3, 8, 16...</div>
      <div class="row"><input id="pD" inputmode="decimal" placeholder="Digite e toque +" style="flex:2"><button type="button" class="btn p" id="pAdd" style="flex:0 0 56px;font-size:20px">+</button><button type="button" class="btn" id="pUndo" style="flex:0 0 56px">↶</button></div>
      <div class="chips" id="pChips"></div>
     </div>
@@ -1205,7 +1206,7 @@ var OC={"Lagarta":{tipo:"praga",cor:"#6b8e23",ic:"bug",soma:true,un:"lagartas/pa
  "Outra praga":{tipo:"praga",cor:"#5d6b63",ic:"bug",gen:true,lbl:"Qual praga?",ind:[["Contagem","insetos/amostra"],["Plantas atacadas","% das plantas"]]},
  "Doença":{tipo:"doenca",cor:"#8e4f8e",ic:"sick",gen:true,lbl:"Qual doença?",ind:[["Incidência","% de plantas com sintoma"],["Severidade","% da área foliar afetada"]]},
  "Daninha":{tipo:"daninha",cor:"#3c7d3c",ic:"weed",gen:true,lbl:"Qual planta daninha?",ind:[["Densidade","plantas/m²"],["Cobertura","% do solo"]]}};
-var S={pModo:"dist",pd:[],tipo:"praga",nivel:1,acao:"monitoramento",modo:"monitoramento",foto:null,all:[],talSel:null,fix:null,tal:null};
+var S={pModo:"trena",pd:[],tipo:"praga",nivel:1,acao:"monitoramento",modo:"monitoramento",foto:null,all:[],talSel:null,fix:null,tal:null};
 
 /* ---------- armazenamento (IndexedDB, com fallback em memória) ---------- */
 var db=null, mem=[];
@@ -1517,7 +1518,7 @@ function novo(m,manter){var keep=manter?{c:$("cultura").value,e:$("estadio").val
   var c=keep?keep.c:(ultimaCultura(t)||"Soja");$("cultura").value=/^(Soja|Milho)$/.test(c)?c:"Outra";$("estadio").value=keep?keep.e:ultimoEstadio(t);
   S.tipo="praga";S.nivel=1;S.acao="monitoramento";setSeg("tipo","praga");setSeg("nivel",1);setSeg("acao","monitoramento");$("m-rec").classList.add("hide");
   var up=S.all.filter(function(x){return x.talhao===t&&x.pla}).sort(function(a,b){return natCmp(b.criado,a.criado)})[0];
-  S.pd=[];S.pModo=up?up.pla.modo:"dist";setSeg("pModo",S.pModo);$("pAlvo").value=up&&up.pla.alvoHa?up.pla.alvoHa:"";$("pEsp").value=up&&up.pla.esp?br(up.pla.esp):(ESP_PADRAO[$("cultura").value]||"");
+  S.pd=[];S.pModo=up&&up.pla.modo!=="dist"?up.pla.modo:"trena";setSeg("pModo",S.pModo);$("pAlvo").value=up&&up.pla.alvoHa?up.pla.alvoHa:"";$("pEsp").value=up&&up.pla.esp?br(up.pla.esp):(ESP_PADRAO[$("cultura").value]||"");
   if(keep&&m==="plantio"){$("pAlvo").value=keep.pa;$("pEsp").value=keep.pe;S.pModo=keep.pm;setSeg("pModo",S.pModo)}
   setModo(m);travaCult();fillAlvos();renderGrupo();renderPla();posForm()}
 document.querySelectorAll("#acoes button").forEach(function(b){b.onclick=function(){VOLTA="mapa";S.manual=null;if(b.dataset.m==="monitoramento"){novoPonto();return}novo(b.dataset.m);go("reg")}});
@@ -1573,7 +1574,7 @@ $("form").onsubmit=function(e){e.preventDefault();var mais=outro;outro=false;
   if(m==="monitoramento"&&ehPA(S.oc)&&(S.presE[0]==null||S.presE[1]==null)){toast("Marque Presente ou Ausente para barriga-verde e marrom");return}
   if(m==="estadio"&&!$("estadio").value.trim()){toast("Informe o estádio");return}
   if(m==="aplicacao"&&!$("produto").value.trim()){toast("Informe o produto");return}
-  var pla=m==="plantio"?calcPla():null;if(m==="plantio"&&!pla.pm){toast(S.pModo==="dist"?"Lance pelo menos 2 distâncias":"Informe plantas e metros");return}
+  var pla=m==="plantio"?calcPla():null;if(m==="plantio"&&!pla.pm){toast(S.pModo!=="cont"?"Lance pelo menos 2 medidas":"Informe plantas e metros");return}
   var r={id:id||uid(),reg:m,data:$("data").value,lat:lat,lng:lng,precisao:old?old.precisao:(S.acc!=null?Math.round(S.acc):null),
     talhao:$("talhao").value.trim(),cultura:$("cultura").value.trim(),estadio:$("estadio").value.trim(),obs:$("obs").value.trim(),foto:null,
     criado:old?old.criado:new Date().toISOString(),alterado:new Date().toISOString()};
@@ -1602,7 +1603,7 @@ function editar(id){var r=S.all.filter(function(x){return x.id===id})[0];if(!r)r
     S.oc=OC[r.alvo]?r.alvo:S.tipo==="doenca"?"Doença":S.tipo==="daninha"?"Daninha":"Outra praga";$("alvoLbl").textContent=OC[S.oc].lbl||"Qual?";
     setSeg("nivel",S.nivel);setSeg("acao",S.acao);$("m-rec").classList.toggle("hide",S.acao!=="recomendado");$("produtoRec").value=r.produto||"";$("doseRec").value=r.dose||"";fillAlvos();setModo("monitoramento");
     var it=r.itens&&r.itens.length?r.itens:(r.contagem!=null?[{alvo:indicadores(S.oc)[0].n,qtd:r.contagem,un:r.unidade}]:[]);renderBanner();renderChips();renderInd(it);S.pres=r.presenca!=null?r.presenca:((r.nivel||0)>0||(r.contagem||0)>0);S.presE=ESP_PA.map(function(n){var x=(r.itens||[]).filter(function(i){return i.alvo===n})[0];return x?x.qtd>0:(S.pres===false?false:null)});aplicaPA()}
-  if(g==="plantio"&&r.pla){var q=r.pla;S.pModo=q.modo;setSeg("pModo",q.modo);$("pAlvo").value=q.alvoHa||"";$("pEsp").value=q.esp?br(q.esp):"";S.pd=(q.dists||[]).slice();$("pCont").value=q.cont!=null?q.cont:"";$("pMet").value=q.metros!=null?br(q.metros):"";renderPla()}
+  if(g==="plantio"&&r.pla){var q=r.pla;S.pModo=q.modo;setSeg("pModo",q.modo);$("pAlvo").value=q.alvoHa||"";$("pEsp").value=q.esp?br(q.esp):"";S.pd=((q.modo==="trena"?q.pos:q.dists)||[]).slice();$("pCont").value=q.cont!=null?q.cont:"";$("pMet").value=q.metros!=null?br(q.metros):"";renderPla()}
   if(g==="aplicacao"){$("alvoApl").value=r.alvo||"";$("produto").value=r.produto||"";$("dose").value=r.dose||""}
   S.foto=r.foto||null;showFoto();$("gpsInfo").classList.remove("warn");$("gpsInfo").textContent="📍 Posição salva do ponto"+(r.precisao!=null?" (±"+r.precisao+" m)":"")+". Não muda ao editar.";
   var ed=podeEditar(r);$("bDel").style.display=ed&&podeExcluir(r)?"block":"none";$("delAviso").textContent=ed?"Este lançamento já foi enviado. Para excluir, peça ao administrador.":"Só leitura: lançamento de "+(r.autorNome||"outra pessoa")+". Só o administrador altera.";$("delAviso").classList.toggle("hide",ed&&podeExcluir(r));
@@ -1636,25 +1637,31 @@ function fillAlvos(){fillRapidos();var cv=$("cultura").value,c=ALV[cv],base=c?(c
 
 /* ---------- plantio: população e uniformidade (CV) ---------- */
 seg("pModo","pModo",function(){renderPla()});
-$("pAdd").onclick=function(){var v=num($("pD").value);if(v==null||v<=0||v>500){toast("Distância inválida");return}S.pd.push(v);$("pD").value="";$("pD").focus();renderPla()};
+$("pAdd").onclick=function(){var v=num($("pD").value),tr=S.pModo==="trena";if(v==null||v<=0||v>(tr?5000:500)){toast(tr?"Posição inválida":"Distância inválida");return}
+  if(tr&&S.pd.length&&v<=S.pd[S.pd.length-1]){toast("Na trena cada posição tem que ser maior que a anterior ("+br(S.pd[S.pd.length-1])+")");return}S.pd.push(v);$("pD").value="";$("pD").focus();renderPla()};
 $("pD").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$("pAdd").click()}};
 $("pUndo").onclick=function(){S.pd.pop();renderPla()};
 ["pAlvo","pEsp","pCont","pMet"].forEach(function(id){$(id).oninput=renderPla});
-function calcPla(){var esp=num($("pEsp").value),alvo=num($("pAlvo").value),o={modo:S.pModo,esp:esp,alvoHa:alvo};
-  if(S.pModo==="dist"){var d=S.pd.slice();o.dists=d;if(d.length<2)return o;var soma=d.reduce(function(a,b){return a+b},0),media=soma/d.length;
+function numAlvo(v){if(v===""||v==null)return null;var t=String(v).trim().replace(/\s/g,"");if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,"");return num(t)}
+function calcPla(){return calcPlaDe(S.pModo,S.pd,num($("pEsp").value),numAlvo($("pAlvo").value),num($("pCont").value),num($("pMet").value))}
+function cresc(d){if(!d||d.length<3)return false;for(var i=1;i<d.length;i++)if(!(d[i]>d[i-1]))return false;return true}
+function fixPla(r){var q=r.pla;if(q&&q.modo==="dist"&&cresc(q.dists)){r.pla=calcPlaDe("trena",q.dists,q.esp,q.alvoHa);r.pla.corrigido=true}}
+function calcPlaDe(modo,vals,esp,alvo,c,m){var o={modo:modo,esp:esp,alvoHa:alvo};
+  if(modo==="dist"||modo==="trena"){var d=(vals||[]).slice();if(modo==="trena"){o.pos=d.slice();d=d.map(function(x,i){return Math.round((i?x-o.pos[i-1]:x)*10)/10})}o.dists=d;if(d.length<2)return o;var soma=d.reduce(function(a,b){return a+b},0),media=soma/d.length;
     o.pm=d.length/(soma/100);o.metros=Math.round(soma)/100;
     var sd=Math.sqrt(d.reduce(function(a,b){return a+(b-media)*(b-media)},0)/(d.length-1));o.cv=Math.round(sd/media*1000)/10;
     var xref=alvo&&esp?100/(alvo*esp/10000):media;o.xref=Math.round(xref*10)/10;
     var du=0,fa=0;d.forEach(function(x){if(x<=.5*xref)du++;else if(x>1.5*xref)fa++});
     o.dup=Math.round(du/d.length*1000)/10;o.fal=Math.round(fa/d.length*1000)/10;o.norm=Math.round((100-o.dup-o.fal)*10)/10;
     o.classe=o.norm>=90?"Ótimo":o.norm>=75?"Bom":o.norm>=50?"Regular":"Insatisfatório"}
-  else{var c=num($("pCont").value),m=num($("pMet").value);o.cont=c;o.metros=m;if(c&&m)o.pm=c/m}
+  else{o.cont=c;o.metros=m;if(c&&m)o.pm=c/m}
   if(o.pm){o.pm=Math.round(o.pm*100)/100;if(esp)o.ha=Math.round(o.pm*10000/esp);if(o.ha&&alvo)o.dif=Math.round((o.ha-alvo)/alvo*1000)/10}
   return o}
 function txtPla(q){if(!q)return"";return(q.ha?q.ha.toLocaleString("pt-BR")+" pl/ha":"")+(q.pm?" ("+br(q.pm)+" pl/m)":"")+(q.dif!=null?" · "+(q.dif>0?"+":"")+br(q.dif)+"% do alvo":"")+(q.cv!=null?" · CV "+br(q.cv)+"%":"")+(q.classe?" · "+q.classe:"")}
-function renderPla(){$("pDistBox").classList.toggle("hide",S.pModo!=="dist");$("pContBox").classList.toggle("hide",S.pModo!=="cont");
+function renderPla(){var tr=S.pModo==="trena";$("pDistBox").classList.toggle("hide",S.pModo==="cont");
+  $("pDLbl").textContent=tr?"Posição de cada planta na trena (cm)":"Distância até a próxima planta (cm)";$("pDDica").classList.toggle("hide",!tr);$("pD").placeholder=tr?"Posição e toque +":"Digite e toque +";$("pContBox").classList.toggle("hide",S.pModo!=="cont");
   $("pChips").innerHTML=S.pd.length?S.pd.map(function(x){return"<span>"+br(x)+"</span>"}).join("")+'<span style="background:none">'+S.pd.length+" medidas</span>":"";
-  var q=calcPla();if(!q.pm){$("pRes").innerHTML='<div class="muted" style="grid-column:1/3">'+(S.pModo==="dist"?"Lance as distâncias entre plantas na linha, uma a uma.":"Informe plantas contadas e metros.")+"</div>";return}
+  var q=calcPla();if(!q.pm){$("pRes").innerHTML='<div class="muted" style="grid-column:1/3">'+(S.pModo==="trena"?"Lance a posição de cada planta na trena, a partir do zero numa planta.":S.pModo==="dist"?"Lance as distâncias entre plantas na linha, uma a uma.":"Informe plantas contadas e metros.")+"</div>";return}
   var h='<div>População<b>'+(q.ha?q.ha.toLocaleString("pt-BR")+" pl/ha":"informe o espaçamento")+'</b></div><div>Plantas por metro<b>'+br(q.pm)+'</b></div>';
   if(q.dif!=null)h+='<div>Diferença do alvo<b style="color:'+(Math.abs(q.dif)>10?"var(--a)":"var(--pri)")+'">'+(q.dif>0?"+":"")+br(q.dif)+'%</b></div>';
   if(q.cv!=null)h+='<div>CV<b>'+br(q.cv)+'%</b></div><div>Normais / duplos / falhas<b>'+br(q.norm)+" / "+br(q.dup)+" / "+br(q.fal)+'%</b></div><div>Uniformidade<b>'+q.classe+'</b></div>'+
@@ -1687,7 +1694,7 @@ $("hBusca").oninput=renderHist;$("hPer").onchange=renderHist;$("hTal").onchange=
 
 /* ---------- carga ---------- */
 function fillSel(id,vals,first){var s=$(id),cur=s.value;s.innerHTML='<option value="">'+first+'</option>'+vals.map(function(v){return'<option>'+esc(v)+'</option>'}).join("");if(vals.indexOf(cur)>=0)s.value=cur}
-function load(){return getAll().then(function(a){a=a||[];S.pend=a.filter(function(r){return r.pend}).length;S.todos=a.filter(function(r){return!r.apagado});S.all=S.todos.filter(noCtx);
+function load(){return getAll().then(function(a){a=a||[];a.forEach(fixPla);S.pend=a.filter(function(r){return r.pend}).length;S.todos=a.filter(function(r){return!r.apagado});S.all=S.todos.filter(noCtx);
   var tal=uniq(S.all.map(function(r){return r.talhao}).concat(S.tal?S.tal.features.map(nomeTal):[]));
   fillSel("fTal",tal,"Todos talhões");fillSel("hTal",tal,"Todos");fillSel("fAlvo",uniq(S.all.map(function(r){return r.alvo})),"Todos alvos");
   var aut=uniq(S.all.map(function(r){return r.autorNome||"(sem nome)"}));fillSel("fAut",aut,"Todos técnicos");fillSel("hAut",aut,"Todos");
