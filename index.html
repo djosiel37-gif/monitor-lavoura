@@ -675,7 +675,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 	}
 </style>
 <style>
-:root{--pla:#9b6b2f;--bg:#f4f6f2;--card:#fff;--fg:#1d2a1f;--mut:#647066;--line:#dde3da;--pri:#2f6b3a;--pri2:#e3efe4;--onpri:#fff;--b:#e3c22b;--m:#ef8a1f;--a:#d7392f;--z:#8a9590;--est:#4fae55;--apl:#2a7de1}
+:root{--pla:#9b6b2f;--std:#0e8a8a;--bg:#f4f6f2;--card:#fff;--fg:#1d2a1f;--mut:#647066;--line:#dde3da;--pri:#2f6b3a;--pri2:#e3efe4;--onpri:#fff;--b:#e3c22b;--m:#ef8a1f;--a:#d7392f;--z:#8a9590;--est:#4fae55;--apl:#2a7de1}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121613;--card:#1c221d;--fg:#e6ece6;--mut:#9aa69c;--line:#2d362f;--pri:#6fbf7d;--pri2:#24352a;--onpri:#0e1a10}}
 :root[data-theme="dark"]{--bg:#121613;--card:#1c221d;--fg:#e6ece6;--mut:#9aa69c;--line:#2d362f;--pri:#6fbf7d;--pri2:#24352a;--onpri:#0e1a10}
 *{box-sizing:border-box}
@@ -740,7 +740,7 @@ th{color:var(--mut);font-weight:500}
 .acoes{overscroll-behavior-x:contain;touch-action:pan-x;position:absolute;left:0;right:0;bottom:10px;z-index:800;display:none;gap:10px;overflow-x:auto;padding:0 12px;scroll-snap-type:x mandatory}
 .acoes button{flex:0 0 150px;height:96px;border:0;border-radius:12px;color:#fff;text-align:left;padding:12px;font-size:16px;font-weight:600;position:relative;scroll-snap-align:start;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .acoes button svg{position:absolute;right:10px;bottom:10px;width:30px;height:30px;padding:5px;border-radius:50%;background:rgba(255,255,255,.22)}
-.acoes .a1{background:#1f8a43}.acoes .a2{background:#6cc36a}.acoes .a3{background:#2a7de1}.acoes .a4{background:#9b6b2f}
+.acoes .a1{background:#1f8a43}.acoes .a2{background:#6cc36a}.acoes .a3{background:#2a7de1}.acoes .a4{background:#9b6b2f}.acoes .a5{background:#0e8a8a}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.chips span{background:var(--pri2);color:var(--pri);border-radius:6px;padding:2px 7px;font-size:13px}
 .res{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14px;margin-top:8px}.res b{font-size:17px;display:block}
 .talmode .chip,.talmode .acoes{display:flex}.talmode .chip{display:block}
@@ -933,6 +933,7 @@ details summary{cursor:pointer;margin-top:12px}
     <button class="a1" data-m="monitoramento">Monitorar<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M8 5l2 2.5M16 5l-2 2.5M6 12H3M21 12h-3M6.5 17.5 4 20M17.5 17.5 20 20"/><ellipse cx="12" cy="13.5" rx="5" ry="6"/></svg></button>
     <button class="a2" data-m="estadio">Estádio fenológico<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21V11M12 11C12 6.5 8.5 4 4 4c0 4.5 3 7 8 7zm0 0c0-4 3-6.5 8-6.5 0 4-3 6.5-8 6.5"/></svg></button>
     <button class="a4" data-m="plantio">Plantio<svg viewBox="0 0 24 24" fill="#fff"><ellipse cx="12" cy="12" rx="5" ry="7.5" transform="rotate(30 12 12)"/></svg></button>
+    <button class="a5" data-m="estande">Estande<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 20h18M7 20v-7M17 20v-7M7 13c0-3-1.5-4.5-4-4.5 0 3 1.5 4.5 4 4.5zm0 0c0-3 1.5-4.5 4-4.5 0 3-1.5 4.5-4 4.5zM17 13c0-3-1.5-4.5-4-4.5 0 3 1.5 4.5 4 4.5zm0 0c0-3 1.5-4.5 4-4.5 0 3-1.5 4.5-4 4.5z"/></svg></button>
     <button class="a3" data-m="aplicacao">Aplicação<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></button>
    </div>
   </div>
@@ -991,6 +992,16 @@ details summary{cursor:pointer;margin-top:12px}
     <div class="res" id="pRes"></div>
    </div>
 
+   <div class="card m-std">
+    <div class="row"><div><label style="margin-top:0">População alvo (plantas/ha)</label><input id="etAlvo" inputmode="numeric" placeholder="Ex: 280000"></div><div><label style="margin-top:0">Espaçamento entre linhas (m)</label><input id="etEsp" inputmode="decimal" placeholder="Ex: 0,50"></div></div>
+    <div class="row"><div><label>Metros contados em cada linha</label><input id="etMet" inputmode="decimal" placeholder="Ex: 10"></div><div><label>Sementes por metro (opcional)</label><input id="etSem" inputmode="decimal" placeholder="Para % de emergência"></div></div>
+    <label>Plantas nascidas na linha</label>
+    <div class="muted" style="font-size:12.5px;margin:-2px 0 6px">Conte as plantas nascidas nesses metros e toque +. Se contar mais de uma linha no ponto, lance uma por vez.</div>
+    <div class="row"><input id="etN" inputmode="numeric" placeholder="Digite e toque +" style="flex:2"><button type="button" class="btn p" id="etAdd" aria-label="adicionar linha" style="flex:0 0 56px;font-size:20px">+</button><button type="button" class="btn" id="etUndo" aria-label="desfazer" style="flex:0 0 56px">↶</button></div>
+    <div class="chips" id="etChips"></div>
+    <div class="res" id="etRes"></div>
+   </div>
+
    <div class="card m-apl">
     <label style="margin-top:0">Alvo da aplicação</label><input id="alvoApl" list="dlAlvoAll" placeholder="Ex: Lagarta, Ferrugem-asiática">
     <label>Produto</label><input id="produto" list="dlProd" placeholder="Nome comercial / ingrediente ativo">
@@ -1041,6 +1052,7 @@ details summary{cursor:pointer;margin-top:12px}
    <div class="card span2"><h3>Pragas, doenças e daninhas por talhão</h3><p class="hint">Nível 0 ausente · 1 baixo · 2 médio · 3 alto. Tendência compara os últimos 7 dias com os 7 dias anteriores.</p><div class="tw sc" id="pPrag"></div></div>
    <div class="card"><h3>Aplicações</h3><div class="tw sc" id="pApl"></div></div>
    <div class="card"><h3>Plantio</h3><div class="tw sc" id="pPla"></div></div>
+   <div class="card span2"><h3>Estande de plantas nascidas</h3><p class="hint">Média dos pontos avaliados no período. Menor e maior mostram o pior e o melhor ponto do talhão.</p><div class="tw sc" id="pStd"></div></div>
    <div class="card span2"><h3>Estádio atual por talhão</h3><div class="tw sc" id="pEst"></div></div>
   </div>
   <div class="pfoot"><span class="muted" id="pInfo"></span><button type="button" class="btn p" id="pAtual">Atualizar dados da equipe</button></div>
@@ -1175,7 +1187,7 @@ var $=function(s){return document.getElementById(s)};
 var FAZENDA="Fazenda Lindos Campos";
 var NIV=["Ausente","Baixo","Médio","Alto"], COR=["#8a9590","#e3c22b","#ef8a1f","#d7392f"];
 var TIPO={praga:"Praga",doenca:"Doença",daninha:"Daninha",outro:"Outro"};
-var REG={monitoramento:"Monitoramento",estadio:"Estádio fenológico",aplicacao:"Aplicação",plantio:"Plantio"};
+var REG={monitoramento:"Monitoramento",estadio:"Estádio fenológico",aplicacao:"Aplicação",plantio:"Plantio",estande:"Estande"};
 var ESP_PADRAO={Soja:"0,50",Milho:"0,50"};
 var DANINHAS=["Braquiária","Vassourinha","Buva","Capim-amargoso","Capim-pé-de-galinha","Caruru","Trapoeraba","Corda-de-viola","Leiteiro","Picão-preto","Capim-colchão","Milho tiguera","Soja tiguera"];
 var ALV={Soja:{praga:["Lagarta","Percevejo","Mosca-branca","Larva-minadora","Ácaro-rajado","Tripes","Vaquinha","Tamanduá-da-soja","Lesmas/caramujos"],
@@ -1206,7 +1218,7 @@ var OC={"Lagarta":{tipo:"praga",cor:"#6b8e23",ic:"bug",soma:true,un:"lagartas/pa
  "Outra praga":{tipo:"praga",cor:"#5d6b63",ic:"bug",gen:true,lbl:"Qual praga?",ind:[["Contagem","insetos/amostra"],["Plantas atacadas","% das plantas"]]},
  "Doença":{tipo:"doenca",cor:"#8e4f8e",ic:"sick",gen:true,lbl:"Qual doença?",ind:[["Incidência","% de plantas com sintoma"],["Severidade","% da área foliar afetada"]]},
  "Daninha":{tipo:"daninha",cor:"#3c7d3c",ic:"weed",gen:true,lbl:"Qual planta daninha?",ind:[["Densidade","plantas/m²"],["Cobertura","% do solo"]]}};
-var S={pModo:"trena",pd:[],tipo:"praga",nivel:1,acao:"monitoramento",modo:"monitoramento",foto:null,all:[],talSel:null,fix:null,tal:null};
+var S={pModo:"trena",pd:[],et:[],tipo:"praga",nivel:1,acao:"monitoramento",modo:"monitoramento",foto:null,all:[],talSel:null,fix:null,tal:null};
 
 /* ---------- armazenamento (IndexedDB, com fallback em memória) ---------- */
 var db=null, mem=[];
@@ -1306,8 +1318,8 @@ var ICO={bug:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2
  drop:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>',
  seed:'<svg viewBox="0 0 24 24" fill="#fff"><ellipse cx="12" cy="12" rx="5" ry="7.5" transform="rotate(30 12 12)"/></svg>',
  cam:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5" fill="#333"/></svg>'};
-function corReg(r){var g=regDe(r);return g==="estadio"?"var(--est)":g==="aplicacao"?"var(--apl)":g==="plantio"?"var(--pla)":COR[r.nivel]}
-function icone(r){var g=regDe(r),bg=corReg(r),ic=g==="estadio"?ICO.leaf:g==="aplicacao"?ICO.drop:g==="plantio"?ICO.seed:ICO.bug;
+function corReg(r){var g=regDe(r);return g==="estadio"?"var(--est)":g==="aplicacao"?"var(--apl)":g==="plantio"?"var(--pla)":g==="estande"?"var(--std)":COR[r.nivel]}
+function icone(r){var g=regDe(r),bg=corReg(r),ic=g==="estadio"?ICO.leaf:g==="aplicacao"?ICO.drop:g==="plantio"?ICO.seed:g==="estande"?ICO.leaf:ICO.bug;
   return L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14],html:'<div class="pin" style="background:'+bg+'">'+ic+(r.foto?'<span class="cam">'+ICO.cam+'</span>':"")+'</div>'})}
 function initMap(){
   if(typeof L==="undefined"){$("map").innerHTML='<p class="pad muted">Mapa indisponível.</p>';return}
@@ -1333,6 +1345,7 @@ function filtrados(){var per=$("fPer").value,t=$("fTal").value,a=$("fAlvo").valu
 function resumoReg(r){var g=regDe(r);
   if(g==="estadio")return"<b>Estádio "+esc(r.estadio||"")+"</b>";
   if(g==="plantio")return"<b>Plantio</b><br>"+esc(txtPla(r.pla));
+  if(g==="estande")return"<b>Estande</b><br>"+esc(txtStd(r.std));
   if(g==="aplicacao")return"<b>Aplicação</b>: "+esc(r.produto||"")+(r.dose?" ("+esc(r.dose)+")":"")+(r.alvo?" · alvo "+esc(r.alvo):"");
   return"<b>"+esc(r.alvo)+'</b> <span class="tag">'+(TIPO[r.tipo]||"")+'</span><br><span class="dot" style="background:'+COR[r.nivel]+'"></span>'+nivTxt(r)+(r.contagem!=null&&r.presenca==null?" · "+esc(br(r.contagem))+" "+esc(r.unidade||""):"")+(r.itens&&r.itens.length?"<br>"+esc(detalhe(r)):"")+(r.acao==="recomendado"?"<br><b>Recomendado:</b> "+esc(r.produto||"")+(r.dose?" ("+esc(r.dose)+")":""):"")}
 function popup(r){return(r.posManual?'<span class="tag">marcado no mapa</span> ':"")+(r.teste?'<span class="tag" style="background:#fde3c7;color:#9a4b00">TESTE</span><br>':"")+resumoReg(r)+"<br>Talhão "+esc(r.talhao)+(r.cultura?" · "+esc(r.cultura):"")+(r.estadio&&regDe(r)!=="estadio"?" · "+esc(r.estadio):"")+"<br>"+fmtD(r.data)+(r.autorNome?" · por "+esc(r.autorNome):"")+
@@ -1506,13 +1519,14 @@ function showFoto(){$("photoPrev").innerHTML=S.foto?'<img src="'+S.foto+'"><br><
 function setModo(m){S.modo=m;document.querySelectorAll(".m-mon").forEach(function(e){e.classList.toggle("hide",m!=="monitoramento")});
   document.querySelectorAll(".m-base").forEach(function(e){e.classList.toggle("hide",m==="monitoramento"&&!$("rid").value)});
   if(m==="monitoramento")$("alvoBox").classList.toggle("hide",!(S.oc&&OC[S.oc]&&OC[S.oc].gen));
-  $("bOutro").classList.toggle("hide",m!=="plantio"||!!$("rid").value);$("bOutro").textContent="Salvar e avaliar outro ponto";
+  $("bOutro").classList.toggle("hide",(m!=="plantio"&&m!=="estande")||!!$("rid").value);$("bOutro").textContent="Salvar e avaliar outro ponto";
   document.querySelectorAll(".m-apl").forEach(function(e){e.classList.toggle("hide",m!=="aplicacao")});
   document.querySelectorAll(".m-pla").forEach(function(e){e.classList.toggle("hide",m!=="plantio")});
+  document.querySelectorAll(".m-std").forEach(function(e){e.classList.toggle("hide",m!=="estande")});
   $("estadio").required=m==="estadio";$("bSalvar").textContent=$("rid").value?"Salvar alterações":m==="monitoramento"?"Salvar ocorrência":"Salvar"}
 function ultimaCultura(t){var r=S.all.filter(function(x){return x.talhao===t&&x.cultura}).sort(function(a,b){return natCmp(b.data+b.criado,a.data+a.criado)})[0];return r?r.cultura:null}
 function ultimoEstadio(t){var r=S.all.filter(function(x){return x.talhao===t&&x.estadio}).sort(function(a,b){return natCmp(b.data+b.criado,a.data+a.criado)})[0];return r?r.estadio:""}
-function novo(m,manter){var keep=manter?{c:$("cultura").value,e:$("estadio").value,d:$("data").value,t:$("talhao").value,pa:$("pAlvo").value,pe:$("pEsp").value,pm:S.pModo}:null;
+function novo(m,manter){var keep=manter?{c:$("cultura").value,e:$("estadio").value,d:$("data").value,t:$("talhao").value,pa:$("pAlvo").value,pe:$("pEsp").value,pm:S.pModo,et:["etAlvo","etEsp","etMet","etSem"].map(function(k){return $(k).value})}:null;
   $("form").reset();$("rid").value="";S.foto=null;showFoto();$("bDel").style.display="none";$("delAviso").classList.add("hide");$("bSalvar").classList.remove("hide");
   var t=keep?keep.t:(S.talSel||"");$("talhao").value=t;$("data").value=keep?keep.d:hoje();
   var c=keep?keep.c:(ultimaCultura(t)||"Soja");$("cultura").value=/^(Soja|Milho)$/.test(c)?c:"Outra";$("estadio").value=keep?keep.e:ultimoEstadio(t);
@@ -1520,6 +1534,7 @@ function novo(m,manter){var keep=manter?{c:$("cultura").value,e:$("estadio").val
   var up=S.all.filter(function(x){return x.talhao===t&&x.pla}).sort(function(a,b){return natCmp(b.criado,a.criado)})[0];
   S.pd=[];S.pModo=up&&up.pla.modo!=="dist"?up.pla.modo:"trena";setSeg("pModo",S.pModo);$("pAlvo").value=up&&up.pla.alvoHa?up.pla.alvoHa:"";$("pEsp").value=up&&up.pla.esp?br(up.pla.esp):(ESP_PADRAO[$("cultura").value]||"");
   if(keep&&m==="plantio"){$("pAlvo").value=keep.pa;$("pEsp").value=keep.pe;S.pModo=keep.pm;setSeg("pModo",S.pModo)}
+  novoStd(t,keep&&m==="estande"?keep.et:null);
   setModo(m);travaCult();fillAlvos();renderGrupo();renderPla();posForm()}
 document.querySelectorAll("#acoes button").forEach(function(b){b.onclick=function(){VOLTA="mapa";S.manual=null;if(b.dataset.m==="monitoramento"){novoPonto();return}novo(b.dataset.m);go("reg")}});
 /* ---------- monitoramento por ponto e ocorrência ---------- */
@@ -1575,6 +1590,8 @@ $("form").onsubmit=function(e){e.preventDefault();var mais=outro;outro=false;
   if(m==="estadio"&&!$("estadio").value.trim()){toast("Informe o estádio");return}
   if(m==="aplicacao"&&!$("produto").value.trim()){toast("Informe o produto");return}
   var pla=m==="plantio"?calcPla():null;if(m==="plantio"&&!pla.pm){toast(S.pModo!=="cont"?"Lance pelo menos 2 medidas":"Informe plantas e metros");return}
+  if(m==="estande"&&$("etN").value.trim()!==""&&!addStd())return;
+  var std=m==="estande"?calcStd():null;if(std&&std.pm==null){toast(!S.et.length?"Lance as plantas nascidas de pelo menos 1 linha":"Informe os metros contados em cada linha");return}
   var r={id:id||uid(),reg:m,data:$("data").value,lat:lat,lng:lng,precisao:old?old.precisao:(S.acc!=null?Math.round(S.acc):null),
     talhao:$("talhao").value.trim(),cultura:$("cultura").value.trim(),estadio:$("estadio").value.trim(),obs:$("obs").value.trim(),foto:null,
     criado:old?old.criado:new Date().toISOString(),alterado:new Date().toISOString()};
@@ -1589,11 +1606,12 @@ $("form").onsubmit=function(e){e.preventDefault();var mais=outro;outro=false;
     if(ehPA(S.oc)){var pp=!!(S.presE[0]||S.presE[1]);r.presenca=pp;r.nivel=pp?1:0;r.itens=ESP_PA.map(function(n,i){return{alvo:n,qtd:S.presE[i]?1:0,un:"presença"}});r.contagem=pp?1:0;r.unidade="presença"}
     r.acao=S.acao;if(S.acao==="recomendado"){r.produto=$("produtoRec").value.trim();r.dose=$("doseRec").value.trim()}}
   else if(m==="plantio"){r.pla=pla}
+  else if(m==="estande"){r.std=std}
   else if(m==="aplicacao"){r.acao="aplicado";r.alvo=$("alvoApl").value.trim();r.produto=$("produto").value.trim();r.dose=$("dose").value.trim();r.calda=$("calda").value.trim()}
   salvar(r).then(load).then(function(){
     if(id){toast("Registro atualizado");go(VOLTA||"hist");return}
     if(m==="monitoramento"&&S.ponto){if(S.ponto.lat==null){S.ponto.lat=lat;S.ponto.lng=lng;S.ponto.teste=teste;S.ponto.manual=manual}S.ponto.feitos.push(S.oc);toast("Ocorrência salva");renderOcGrid();go("ocor");return}
-    if(mais){toast(m==="plantio"?"Salvo. Vá para o próximo ponto":"Salvo. Lance o próximo alvo");novo(m,true);$("main").scrollTop=0;return}
+    if(mais){toast(m==="plantio"||m==="estande"?"Salvo. Vá para o próximo ponto":"Salvo. Lance o próximo alvo");novo(m,true);$("main").scrollTop=0;return}
     toast("Salvo");go(VOLTA||"mapa")}).catch(function(err){toast("Erro ao salvar: "+err)})};
 function editar(id){var r=S.all.filter(function(x){return x.id===id})[0];if(!r)return;if(map)map.closePopup();
   VOLTA=VIEW==="mapa"?"mapa":"hist";var g=regDe(r);novo(g);$("rid").value=r.id;setModo(g);
@@ -1604,6 +1622,7 @@ function editar(id){var r=S.all.filter(function(x){return x.id===id})[0];if(!r)r
     setSeg("nivel",S.nivel);setSeg("acao",S.acao);$("m-rec").classList.toggle("hide",S.acao!=="recomendado");$("produtoRec").value=r.produto||"";$("doseRec").value=r.dose||"";fillAlvos();setModo("monitoramento");
     var it=r.itens&&r.itens.length?r.itens:(r.contagem!=null?[{alvo:indicadores(S.oc)[0].n,qtd:r.contagem,un:r.unidade}]:[]);renderBanner();renderChips();renderInd(it);S.pres=r.presenca!=null?r.presenca:((r.nivel||0)>0||(r.contagem||0)>0);S.presE=ESP_PA.map(function(n){var x=(r.itens||[]).filter(function(i){return i.alvo===n})[0];return x?x.qtd>0:(S.pres===false?false:null)});aplicaPA()}
   if(g==="plantio"&&r.pla){var q=r.pla;S.pModo=q.modo;setSeg("pModo",q.modo);$("pAlvo").value=q.alvoHa||"";$("pEsp").value=q.esp?br(q.esp):"";S.pd=((q.modo==="trena"?q.pos:q.dists)||[]).slice();$("pCont").value=q.cont!=null?q.cont:"";$("pMet").value=q.metros!=null?br(q.metros):"";renderPla()}
+  if(g==="estande"&&r.std)editaStd(r.std);
   if(g==="aplicacao"){$("alvoApl").value=r.alvo||"";$("produto").value=r.produto||"";$("dose").value=r.dose||""}
   S.foto=r.foto||null;showFoto();$("gpsInfo").classList.remove("warn");$("gpsInfo").textContent="📍 Posição salva do ponto"+(r.precisao!=null?" (±"+r.precisao+" m)":"")+". Não muda ao editar.";
   var ed=podeEditar(r);$("bDel").style.display=ed&&podeExcluir(r)?"block":"none";$("delAviso").textContent=ed?"Este lançamento já foi enviado. Para excluir, peça ao administrador.":"Só leitura: lançamento de "+(r.autorNome||"outra pessoa")+". Só o administrador altera.";$("delAviso").classList.toggle("hide",ed&&podeExcluir(r));
@@ -1668,12 +1687,46 @@ function renderPla(){var tr=S.pModo==="trena";$("pDistBox").classList.toggle("hi
     '<div class="muted" style="grid-column:1/3">Espaçamento esperado '+br(q.xref)+' cm. Duplo: até 0,5×; falha: acima de 1,5× o esperado.'+(!(num($("pAlvo").value)&&num($("pEsp").value))?" Sem alvo/espaçamento, usei a média medida como referência.":"")+'</div>';
   $("pRes").innerHTML=h}
 
+/* ---------- estande: plantas nascidas por linha ---------- */
+function inteiro(v){return v.toLocaleString("pt-BR")}
+function calcStdDe(linhas,metros,esp,alvo,sem){var o={linhas:linhas.slice(),metros:metros,esp:esp,alvoHa:alvo,sem:sem};
+  if(!linhas.length||!(metros>0))return o;
+  o.cont=linhas.reduce(function(a,b){return a+b},0);var pm=o.cont/(linhas.length*metros);
+  o.pm=Math.round(pm*100)/100;if(esp>0)o.ha=Math.round(pm*10000/esp);
+  if(o.ha!=null&&alvo>0)o.dif=Math.round((o.ha-alvo)/alvo*1000)/10;
+  if(sem>0)o.emerg=Math.round(pm/sem*1000)/10;
+  return o}
+function calcStd(){return calcStdDe(S.et,num($("etMet").value),num($("etEsp").value),numAlvo($("etAlvo").value),num($("etSem").value))}
+function addStd(){var t=$("etN").value.trim();if(!/^\d{1,4}$/.test(t)){toast("Informe o número de plantas, sem vírgula");return false}
+  S.et.push(+t);$("etN").value="";renderStd();return true}
+$("etAdd").onclick=function(){addStd();$("etN").focus()};
+$("etN").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$("etAdd").click()}};
+$("etUndo").onclick=function(){S.et.pop();renderStd()};
+["etAlvo","etEsp","etMet","etSem"].forEach(function(id){$(id).oninput=renderStd});
+/* alvo e espaçamento vêm da última avaliação do talhão (estande ou plantio); metros começa em 10 (padrão do Josiel) */
+var MET_PADRAO="10";
+function novoStd(t,keep){S.et=[];
+  var rs=S.all.filter(function(x){return x.std||x.pla}).sort(function(a,b){return natCmp(b.criado,a.criado)});
+  var u=rs.filter(function(x){return x.talhao===t})[0],q=u?(u.std||u.pla):{},ut=rs.filter(function(x){return x.talhao===t&&x.std})[0];
+  var v=keep||[q.alvoHa||"",q.esp?br(q.esp):(ESP_PADRAO[$("cultura").value]||""),MET_PADRAO,ut&&ut.std.sem?br(ut.std.sem):""];
+  ["etAlvo","etEsp","etMet","etSem"].forEach(function(k,i){$(k).value=v[i]});renderStd()}
+function editaStd(q){S.et=(q.linhas||[]).slice();$("etAlvo").value=q.alvoHa||"";$("etEsp").value=q.esp?br(q.esp):"";$("etMet").value=q.metros?br(q.metros):"";$("etSem").value=q.sem?br(q.sem):"";renderStd()}
+function txtStd(q){if(!q)return"";return(q.ha!=null?inteiro(q.ha)+" pl/ha":"")+(q.pm!=null?" ("+br(q.pm)+" pl/m)":"")+(q.dif!=null?" · "+(q.dif>0?"+":"")+br(q.dif)+"% do alvo":"")+(q.emerg!=null?" · emergência "+br(q.emerg)+"%":"")}
+function renderStd(){$("etChips").innerHTML=S.et.length?S.et.map(function(x){return"<span>"+x+"</span>"}).join("")+'<span style="background:none">'+S.et.length+(S.et.length>1?" linhas":" linha")+"</span>":"";
+  var q=calcStd();if(q.pm==null){$("etRes").innerHTML='<div class="muted" style="grid-column:1/3">'+(S.et.length?"Informe os metros contados em cada linha.":"")+"</div>";return}
+  var h='<div>Estande<b>'+(q.ha!=null?inteiro(q.ha)+" pl/ha":"informe o espaçamento")+'</b></div><div>Plantas por metro<b>'+br(q.pm)+'</b></div>';
+  if(q.dif!=null)h+='<div>Diferença do alvo<b style="color:'+(Math.abs(q.dif)>10?"var(--a)":"var(--pri)")+'">'+(q.dif>0?"+":"")+br(q.dif)+'%</b></div>';
+  if(q.emerg!=null)h+='<div>Emergência<b>'+br(q.emerg)+'%</b></div>';
+  if(q.linhas.length>1){var pl=q.linhas.map(function(x){return Math.round(x/q.metros*10)/10});h+='<div>Menor / maior linha<b>'+br(Math.min.apply(null,pl))+" / "+br(Math.max.apply(null,pl))+' pl/m</b></div>'}
+  $("etRes").innerHTML=h}
+
 /* ---------- histórico ---------- */
 function linhaReg(r){var g=regDe(r),cor=corReg(r);
-  var tit=g==="plantio"?"Plantio":g==="estadio"?"Estádio "+esc(r.estadio):g==="aplicacao"?"Aplicação: "+esc(r.produto):esc(r.alvo)+' <span class="tag">'+(TIPO[r.tipo]||"")+'</span>';
+  var tit=g==="plantio"?"Plantio":g==="estande"?"Estande":g==="estadio"?"Estádio "+esc(r.estadio):g==="aplicacao"?"Aplicação: "+esc(r.produto):esc(r.alvo)+' <span class="tag">'+(TIPO[r.tipo]||"")+'</span>';
   var sub=fmtD(r.data)+" · "+esc(r.talhao)+(r.cultura?" · "+esc(r.cultura):"");
   if(g==="monitoramento")sub+=" · "+nivTxt(r)+(r.presenca==null&&r.contagem!=null&&!(OC[r.alvo]&&!OC[r.alvo].soma&&r.itens&&r.itens.length>1)?" ("+esc(br(r.contagem))+" "+esc(r.unidade||"")+")":"");
   if(g==="plantio")sub+=" · "+esc(txtPla(r.pla));
+  if(g==="estande")sub+=" · "+esc(txtStd(r.std));
   if(g==="aplicacao")sub+=(r.dose?" · "+esc(r.dose):"")+(r.alvo?" · alvo "+esc(r.alvo):"");
   if(r.teste)tit+=' <span class="tag" style="background:#fde3c7;color:#9a4b00">TESTE</span>';
   if(r.autorNome)sub+=" · por "+esc(r.autorNome)+(r.editadoPor?" (editado por "+esc(r.editadoPor)+")":"");
@@ -1681,7 +1734,7 @@ function linhaReg(r){var g=regDe(r),cor=corReg(r);
     (r.itens&&r.itens.length?'<div class="s">'+esc(detalhe(r))+'</div>':"")+(r.acao==="recomendado"?'<div class="s"><b>Recomendado:</b> '+esc(r.produto||"")+" "+esc(r.dose||"")+'</div>':"")+'</div></div>'}
 function renderHist(){
   var q=$("hBusca").value.trim().toLowerCase(),per=$("hPer").value,t=$("hTal").value,u=$("hAut").value;
-  var rs=S.all.filter(function(r){return noPeriodo(r,per)&&(!t||r.talhao===t)&&doAut(r,u)&&(!q||[r.alvo,r.talhao,r.cultura,r.produto,r.obs,r.estadio,r.autorNome,r.reg==="plantio"?"plantio":""].join(" ").toLowerCase().indexOf(q)>=0)})
+  var rs=S.all.filter(function(r){return noPeriodo(r,per)&&(!t||r.talhao===t)&&doAut(r,u)&&(!q||[r.alvo,r.talhao,r.cultura,r.produto,r.obs,r.estadio,r.autorNome,r.reg==="plantio"?"plantio":r.reg==="estande"?"estande":""].join(" ").toLowerCase().indexOf(q)>=0)})
     .sort(function(a,b){return natCmp(b.data+b.criado,a.data+a.criado)});
   var g={};rs.filter(function(r){return regDe(r)==="monitoramento"}).forEach(function(r){var k=r.talhao+"|"+r.alvo;(g[k]=g[k]||{t:r.talhao,a:r.alvo,n:0,s:0,mx:0});var x=g[k];x.n++;x.s+=r.nivel;x.mx=Math.max(x.mx,r.nivel)});
   var ap={};rs.filter(function(r){return regDe(r)==="aplicacao"}).forEach(function(r){ap[r.talhao]=(ap[r.talhao]||0)+1});
@@ -1703,21 +1756,21 @@ function load(){return getAll().then(function(a){a=a||[];a.forEach(fixPla);S.pen
   if(VIEW==="painel")renderPainel();$("cnt").textContent=S.all.length+" reg."+(S.pend&&nuvemOk()?" · "+S.pend+" ↑":"");statusSync();renderMap();updDist();if(VIEW==="hist")renderHist();if(VIEW==="talhoes")renderTalhoes()})}
 
 /* ---------- exportação ---------- */
-var COLS=["registro","data","autor","talhao","cultura","estadio","tipo","alvo","detalhe","nivel_texto","contagem","unidade","acao","produto","dose","calda","pop_alvo_ha","pop_real_ha","plantas_m","dif_alvo_pct","cv_pct","normais_pct","duplos_pct","falhas_pct","uniformidade","esp_linhas_m","n_medidas","lat","lng","precisao","obs"];
-var PCOL={pop_alvo_ha:"alvoHa",pop_real_ha:"ha",plantas_m:"pm",dif_alvo_pct:"dif",cv_pct:"cv",normais_pct:"norm",duplos_pct:"dup",falhas_pct:"fal",uniformidade:"classe",esp_linhas_m:"esp"};
+var COLS=["registro","data","autor","talhao","cultura","estadio","tipo","alvo","detalhe","nivel_texto","contagem","unidade","acao","produto","dose","calda","pop_alvo_ha","pop_real_ha","plantas_m","dif_alvo_pct","cv_pct","normais_pct","duplos_pct","falhas_pct","uniformidade","esp_linhas_m","n_medidas","plantas_contadas","metros_por_linha","sementes_m","emergencia_pct","lat","lng","precisao","obs"];
+var PCOL={pop_alvo_ha:"alvoHa",pop_real_ha:"ha",plantas_m:"pm",dif_alvo_pct:"dif",cv_pct:"cv",normais_pct:"norm",duplos_pct:"dup",falhas_pct:"fal",uniformidade:"classe",esp_linhas_m:"esp",plantas_contadas:"cont",metros_por_linha:"metros",sementes_m:"sem",emergencia_pct:"emerg"};
 $("eCsv").onclick=function(){var rs=filtrados();if(!rs.length){toast("Nada para exportar no filtro");return}
   var c=function(v){v=v==null?"":String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  var lin=[COLS.join(";")].concat(rs.map(function(r){var g=regDe(r);return COLS.map(function(k){var v=PCOL[k]?(r.pla?r.pla[PCOL[k]]:null):r[k];if(k==="n_medidas")v=r.pla&&r.pla.dists?r.pla.dists.length:null;if(typeof v==="number"&&k!=="lat"&&k!=="lng")v=br(v);
+  var lin=[COLS.join(";")].concat(rs.map(function(r){var g=regDe(r);return COLS.map(function(k){var pq=r.std||r.pla,v=PCOL[k]?(pq?pq[PCOL[k]]:null):r[k];if(k==="metros_por_linha"&&!r.std)v=null;if(k==="n_medidas")v=r.std?r.std.linhas.length:r.pla&&r.pla.dists?r.pla.dists.length:null;if(typeof v==="number"&&k!=="lat"&&k!=="lng")v=br(v);
     if(k==="registro")v=REG[g];if(k==="autor")v=r.autorNome||"";if(k==="detalhe")v=detalhe(r);if(k==="nivel_texto")v=g==="monitoramento"?nivTxt(r):"";if(k==="data")v=fmtD(v);
     if((k==="lat"||k==="lng"||k==="contagem")&&v!=null)v=br(v);if(k==="tipo")v=g==="monitoramento"?TIPO[v]:"";if(k==="acao")v=v==="recomendado"?"Recomendado":v==="aplicado"?"Aplicado":"";return c(v)}).join(";")}));
   download("monitoramento_"+hoje()+".csv","﻿"+lin.join("\r\n"),"text/csv;charset=utf-8");toast(rs.length+" registros exportados")};
 $("eKml").onclick=function(){var rs=filtrados();if(!rs.length){toast("Nada para exportar no filtro");return}
   var kc=["ff90958a","ff2bc2e3","ff1f8aef","ff2f39d7"],st=kc.map(function(k,i){return'<Style id="n'+i+'"><IconStyle><color>'+k+'</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>'}).join("")+
-    '<Style id="est"><IconStyle><color>ff55ae4f</color><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style><Style id="pla"><IconStyle><color>ff2f6b9b</color><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style><Style id="apl"><IconStyle><color>ffe17d2a</color><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>';
+    '<Style id="est"><IconStyle><color>ff55ae4f</color><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style><Style id="pla"><IconStyle><color>ff2f6b9b</color><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style><Style id="std"><IconStyle><color>ff8a8a0e</color><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style><Style id="apl"><IconStyle><color>ffe17d2a</color><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>';
   var x='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Monitoramento '+hoje()+'</name>'+st+
-    rs.map(function(r){var g=regDe(r),nm=g==="plantio"?"Plantio "+txtPla(r.pla):g==="estadio"?"Estádio "+r.estadio:g==="aplicacao"?"Aplicação "+(r.produto||""):r.alvo+" - "+nivTxt(r);
+    rs.map(function(r){var g=regDe(r),nm=g==="plantio"?"Plantio "+txtPla(r.pla):g==="estande"?"Estande "+txtStd(r.std):g==="estadio"?"Estádio "+r.estadio:g==="aplicacao"?"Aplicação "+(r.produto||""):r.alvo+" - "+nivTxt(r);
       var ds=fmtD(r.data)+" | Talhão "+r.talhao+(r.cultura?" | "+r.cultura:"")+(r.contagem!=null?" | "+br(r.contagem)+" "+(r.unidade||""):"")+(r.itens&&r.itens.length?" | "+detalhe(r):"")+(r.produto?" | "+r.produto+" "+(r.dose||""):"")+(r.obs?" | "+r.obs:"");
-      return'<Placemark><name>'+esc(nm)+'</name><styleUrl>#'+(g==="plantio"?"pla":g==="estadio"?"est":g==="aplicacao"?"apl":"n"+r.nivel)+'</styleUrl><description>'+esc(ds)+'</description><Point><coordinates>'+r.lng+','+r.lat+',0</coordinates></Point></Placemark>'}).join("")+'</Document></kml>';
+      return'<Placemark><name>'+esc(nm)+'</name><styleUrl>#'+(g==="plantio"?"pla":g==="estande"?"std":g==="estadio"?"est":g==="aplicacao"?"apl":"n"+r.nivel)+'</styleUrl><description>'+esc(ds)+'</description><Point><coordinates>'+r.lng+','+r.lat+',0</coordinates></Point></Placemark>'}).join("")+'</Document></kml>';
   download("monitoramento_"+hoje()+".kml",x,"application/vnd.google-earth.kml+xml");toast(rs.length+" registros exportados")};
 $("eJson").onclick=function(){cfgGet("talhoes").then(function(t){download("backup_monitor_"+hoje()+".json",JSON.stringify({app:"monitor-lavoura",v:2,exportado:new Date().toISOString(),registros:S.all.map(function(r){var c=Object.assign({},r);delete c.pend;return c}),talhoes:t||null}),"application/json");toast("Backup gerado")})};
 $("iJsonB").onclick=function(){$("iJson").click()};
@@ -2087,6 +2140,12 @@ function renderPainel(){if(!$("v-painel"))return;
     if(r.pla.cv!=null){q.cv+=r.pla.cv;q.ncv++}if(r.pla.alvoHa){q.al+=(r.pla.ha||0)/r.pla.alvoHa*100;q.nal++}if(!q.u||r.data>=q.u.data)q.u=r});
   $("pPla").innerHTML=tab([{t:"Talhão"},{t:"Aval.",n:1},{t:"Plantas/ha",n:1},{t:"% do alvo",n:1},{t:"CV %",n:1},{t:"Última classe"}],
     Object.keys(PL).sort(natCmp).map(function(t){var q=PL[t];return[esc(t),q.n,Math.round(q.ha/q.n).toLocaleString("pt-BR"),q.nal?Math.round(q.al/q.nal)+"%":"–",q.ncv?pf1(q.cv/q.ncv):"–",esc(q.u.pla.classe||"–")]}),"Nenhuma avaliação de plantio no período.");
+  // estande de plantas nascidas
+  var SD={};R0.forEach(function(r){var q=r.std;if(regDe(r)!=="estande"||!q||q.pm==null)return;var x=SD[r.talhao]=SD[r.talhao]||{n:0,pm:0,ha:[],al:0,nal:0,em:0,nem:0,u:""};
+    x.n++;x.pm+=q.pm;if(q.ha!=null)x.ha.push(q.ha);if(q.ha!=null&&q.alvoHa){x.al+=q.ha/q.alvoHa*100;x.nal++}if(q.emerg!=null){x.em+=q.emerg;x.nem++}if(r.data>x.u)x.u=r.data});
+  $("pStd").innerHTML=tab([{t:"Talhão"},{t:"Pontos",n:1},{t:"Plantas/m",n:1},{t:"Plantas/ha",n:1},{t:"% do alvo",n:1},{t:"Menor / maior (pl/ha)",n:1},{t:"Emergência",n:1},{t:"Última",n:1}],
+    Object.keys(SD).sort(natCmp).map(function(t){var x=SD[t],h=x.ha;return[esc(t),x.n,pf1(x.pm/x.n),h.length?inteiro(Math.round(h.reduce(function(a,b){return a+b},0)/h.length)):"–",x.nal?Math.round(x.al/x.nal)+"%":"–",
+      h.length>1?inteiro(Math.min.apply(null,h))+" / "+inteiro(Math.max.apply(null,h)):"–",x.nem?Math.round(x.em/x.nem)+"%":"–",fmtD(x.u)]}),"Nenhum estande avaliado no período.");
   // estádio atual (último registro de cada talhão, qualquer data)
   var ES={};base.forEach(function(r){if(regDe(r)!=="estadio"||(ta&&r.talhao!==ta))return;if(!ES[r.talhao]||r.data>=ES[r.talhao].data)ES[r.talhao]=r});
   $("pEst").innerHTML=tab([{t:"Talhão"},{t:"Cultura"},{t:"Estádio"},{t:"Registrado em",n:1},{t:"Por"}],
