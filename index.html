@@ -828,7 +828,7 @@ th{color:var(--mut);font-weight:500}
 .pgrid h3{margin:0 0 8px;font-size:15px}.pgrid .hint{font-size:12px;color:var(--mut);margin:-4px 0 8px}
 @media (min-width:900px){.pgrid{grid-template-columns:1fr 1fr}.pgrid .span2{grid-column:span 2}}
 #mSide{display:none}
-.lg2{margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.lg2 .sq{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px;border:1.5px solid #ffe14d}
+.lg2.lg1{margin:0;padding:0;border:0}.lg2{margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.lg2 .sq{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px;border:1.5px solid #ffe14d}
 @media (min-width:1000px){
  nav{top:calc(52px + env(safe-area-inset-top));bottom:0;left:0;right:auto;width:78px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:8px 5px;gap:2px}
  nav button{flex:0 0 auto;padding:9px 2px 7px;font-size:10.5px;border-radius:9px;line-height:1.15;text-align:center}
@@ -903,7 +903,7 @@ details summary{cursor:pointer;margin-top:12px}
    <select id="fTal"><option value="">Todos talhões</option></select>
    <select id="fAlvo"><option value="">Todos alvos</option></select>
    <select id="fAut" class="hide"><option value="">Todos técnicos</option></select>
-   <select id="fModo"><option value="pts">Pontos</option><option value="heat">Mapa de calor</option><option value="ambos">Pontos + calor</option></select>
+   <select id="fModo"><option value="pts">Talhões por data do manejo</option><option value="heat">Mapa de calor</option><option value="ambos">Pontos + calor</option></select>
   </div>
   <div class="mapwrap" id="mapwrap">
    <aside id="mSide"></aside>
@@ -1288,8 +1288,8 @@ function go(v){VIEW=v;var navv=v==="ocor"?"talhoes":v==="reg"?(S.talSel?"talhoes
   $("main").scrollTop=0;header();$("cnt").style.visibility=v==="painel"?"hidden":"";if(v==="painel"&&pMap)setTimeout(function(){pMap.invalidateSize();pMapFit()},60)}
 document.querySelector("main").id="main";
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){if(b.dataset.v==="mapa"||b.dataset.v==="talhoes")S.talSel=null;go(b.dataset.v);if(b.dataset.v==="mapa")setTimeout(fitAll,90)}});
-$("hBack").onclick=function(){if(S.picking){var v=S.picking;S.picking=null;$("dist").style.background="";$("dist").style.color="";go(v);posForm();return}if(VIEW==="ocor"){fimPonto()}else if(VIEW==="reg"){go(VOLTA||"talhoes")}else if(VIEW==="mapa"&&S.talSel){S.talSel=null;go("talhoes")}else if(VIEW==="plano"){go(VOLTA_PL||"mais")}};
-function abrirTalhao(n){S.talSel=n;go("mapa");fitTal()}
+$("hBack").onclick=function(){if(S.picking){var v=S.picking;S.picking=null;$("dist").style.background="";$("dist").style.color="";go(v);posForm();return}if(VIEW==="ocor"){fimPonto()}else if(VIEW==="reg"){go(VOLTA||"talhoes")}else if(VIEW==="mapa"&&S.talSel){var vm=S.volta;S.volta=null;S.talSel=null;if(vm){go("mapa");map.setView(vm.c,vm.z)}else go("talhoes")}else if(VIEW==="plano"){go(VOLTA_PL||"mais")}};
+function abrirTalhao(n){S.volta=VIEW==="mapa"&&!S.talSel&&map?{c:map.getCenter(),z:map.getZoom()}:null;S.talSel=n;go("mapa");fitTal()}
 
 function seg(id,key,cb){$(id).querySelectorAll("button").forEach(function(b){b.onclick=function(){setSeg(id,b.dataset.v);S[key]=key==="nivel"?+b.dataset.v:b.dataset.v;cb&&cb()}})}
 function setSeg(id,v){$(id).querySelectorAll("button").forEach(function(b){b.classList.toggle("on",String(b.dataset.v)===String(v))})}
@@ -1340,7 +1340,10 @@ function initMap(){
 }
 function doAut(r,v){return!v||(r.autorNome||"(sem nome)")===v}
 function filtrados(){var per=$("fPer").value,t=$("fTal").value,a=$("fAlvo").value,u=$("fAut").value;
-  if(S.talSel)return S.all.filter(function(r){return r.lat!=null&&r.talhao===S.talSel&&noPeriodo(r,per)&&doAut(r,u)});
+  if(S.talSel){var dt=S.all.filter(function(r){return r.lat!=null&&r.talhao===S.talSel&&doAut(r,u)}),rec=dt.filter(function(r){return noPeriodo(r,per)});
+    if(rec.length||!dt.length)return rec;
+    /* nada no período: mostra o mesmo intervalo contado a partir do último manejo, para o talhão pintado nunca abrir vazio */
+    var ult=dt.reduce(function(a,r){return r.data>a?r.data:a},"");return dt.filter(function(r){return diasEntre(r.data,ult)<=+per})}
   return S.all.filter(function(r){return r.lat!=null&&noPeriodo(r,per)&&(!t||r.talhao===t)&&(!a||r.alvo===a)&&doAut(r,u)})}
 function resumoReg(r){var g=regDe(r);
   if(g==="estadio")return"<b>Estádio "+esc(r.estadio||"")+"</b>";
@@ -1353,7 +1356,7 @@ function popup(r){return(r.posManual?'<span class="tag">marcado no mapa</span> '
 function renderMap(){
   if(!map)return;ptLayer.clearLayers();if(heatLayer){map.removeLayer(heatLayer);heatLayer=null}
   var rs=filtrados(),modo=S.talSel?"pts":$("fModo").value;
-  if(modo!=="heat")rs.slice().sort(function(a,b){return(a.nivel||0)-(b.nivel||0)}).forEach(function(r){L.marker([r.lat,r.lng],{icon:icone(r)}).bindPopup(popup(r)).addTo(ptLayer)});
+  if(S.talSel||modo==="ambos")rs.slice().sort(function(a,b){return(a.nivel||0)-(b.nivel||0)}).forEach(function(r){L.marker([r.lat,r.lng],{icon:icone(r)}).bindPopup(popup(r)).addTo(ptLayer)});
   if(modo!=="pts"&&L.heatLayer){var hd=heatData(rs);heatLayer=L.heatLayer(hd.pts,{radius:30,blur:22,maxZoom:17,max:1,gradient:hd.grad}).addTo(map)}
   setLegend(modo!=="pts"&&!S.talSel?heatData(rs):null);drawTalStyle();renderSide();marcaFilt()
 }
@@ -1373,8 +1376,8 @@ function heatData(rs){var b=S.hBase,o={base:b,pts:[],grad:GRAD_INF,max:1,n:0};
   o.pts=m.filter(function(r){return r.nivel>0}).map(function(r){return[r.lat,r.lng,r.nivel/3]});o.raw=m;return o}
 function gradCss(g){return"linear-gradient(90deg,"+(g===GRAD_APL?"#cfe5ff,#4d9be6,#1a5fb4":"#f3e7a1,#e3c22b,#ef8a1f,#d7392f")+")"}
 function setLegend(hd){var el=$("legend");
-  if(!hd){el.innerHTML='<span class="dot" style="background:var(--z)"></span>Ausente <span class="dot" style="background:var(--b)"></span>Baixo <span class="dot" style="background:var(--m)"></span>Médio <span class="dot" style="background:var(--a)"></span>Alto'+
-    (S.talSel?"":'<div class="lg2">Talhão (pior nível):'+RISCO.map(function(c,i){return'<span class="sq" style="background:'+c+';border-color:'+c+'"></span>'+RISCO_TXT[i]}).join("")+'<span class="sq"></span>Sem monitoramento</div>');return}
+  if(!hd&&!S.talSel){el.innerHTML='<div class="lg2 lg1">Manejo:<span class="sq" style="background:'+COR_REC+';border-color:'+COR_REC+'"></span>até '+DIAS_RECENTE+' dias<span class="sq" style="background:'+COR_ANT+';border-color:'+COR_ANT+'"></span>mais de '+DIAS_RECENTE+'<span class="sq"></span>sem manejo</div>';return}
+  if(!hd){el.innerHTML='<span class="dot" style="background:var(--z)"></span>Ausente <span class="dot" style="background:var(--b)"></span>Baixo <span class="dot" style="background:var(--m)"></span>Médio <span class="dot" style="background:var(--a)"></span>Alto';return}
   var t=hd.base==="dens"?(S.hDens==="todos"?"Pontos monitorados":"Pontos com ocorrência")+": 1 → "+hd.max+" num raio de "+RDENS+" m":hd.base==="apl"?"Aplicações feitas ("+hd.n+")":hd.base==="cont"?"Contagem"+(S.hInd?" · "+esc(S.hInd.replace(/ \(.*\)$/,"")):"")+": 0 → "+br(Math.round(hd.max*100)/100)+" "+esc(hd.un||""):"Nível de infestação: baixo → alto";
   el.innerHTML='<div>'+t+'</div><div class="hbar" style="background:'+gradCss(hd.grad)+'"></div>'}
 function fillHeatPanel(){var alvos=uniq(S.all.filter(function(r){return S.hBase==="apl"?regDe(r)==="aplicacao":regDe(r)==="monitoramento"}).map(function(r){return r.alvo}));
@@ -1436,18 +1439,26 @@ function fitTal(){if(!map||!talLayer)return;var b=null;talLayer.eachLayer(functi
 var RISCO=["#4fae55","#e3c22b","#ef8a1f","#d7392f"],RISCO_TXT=["Sem praga","Baixo","Médio","Alto"];
 function riscoTal(){var m={};if(S.talSel)return m;filtrados().forEach(function(r){if(regDe(r)!=="monitoramento"||!r.talhao)return;var x=m[r.talhao]=m[r.talhao]||{mx:0,pts:{},ult:"",n:0};
   x.mx=Math.max(x.mx,r.nivel||0);x.pts[r.ponto||r.id]=1;if((r.data||"")>x.ult)x.ult=r.data||""});Object.keys(m).forEach(function(k){m[k].n=Object.keys(m[k].pts).length});return m}
-function drawTalStyle(){if(!talLayer)return;var RK=riscoTal();talLayer.eachLayer(function(l){var n=l.feature&&nomeTal(l.feature),sel=S.talSel&&n===S.talSel,rk=!S.talSel&&RK[n];
-  l.setStyle(S.talSel?(sel?{color:"#fff",weight:3,fillOpacity:0}:{color:"#ffe14d",weight:1,opacity:.45,fillColor:"#000",fillOpacity:.25}):rk?{color:"#ffe14d",weight:2,opacity:1,fillColor:RISCO[rk.mx],fillOpacity:.42}:{color:"#ffe14d",weight:1.5,opacity:.85,fillOpacity:.04});
+/* cor do talhão no mapa geral = dias desde o último manejo (qualquer lançamento). Para mudar o prazo, altere só DIAS_RECENTE */
+var DIAS_RECENTE=7,COR_REC="#6ec6ff",COR_ANT="#0b3fa8";
+function diasEntre(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)}
+function corDias(d){return d<=DIAS_RECENTE?COR_REC:COR_ANT}
+function txtDias(d){return d<=0?"hoje":d===1?"ontem":"há "+d+" dias"}
+function manejoTal(){var m={},t=$("fTal").value,a=$("fAlvo").value,u=$("fAut").value,h=hoje();if(S.talSel)return m;
+  S.all.forEach(function(r){if(!r.talhao||!r.data||(t&&r.talhao!==t)||(a&&r.alvo!==a)||!doAut(r,u))return;var x=m[r.talhao];if(!x||r.data>x.ult)m[r.talhao]={ult:r.data}});
+  Object.keys(m).forEach(function(k){m[k].d=diasEntre(m[k].ult,h)});return m}
+function drawTalStyle(){if(!talLayer)return;var MJ=manejoTal(),calor=$("fModo").value!=="pts";talLayer.eachLayer(function(l){var n=l.feature&&nomeTal(l.feature),sel=S.talSel&&n===S.talSel,mj=!S.talSel&&MJ[n];
+  l.setStyle(S.talSel?(sel?{color:"#fff",weight:3,fillOpacity:0}:{color:"#ffe14d",weight:1,opacity:.45,fillColor:"#000",fillOpacity:.25}):mj&&!calor?{color:"#ffe14d",weight:2,opacity:1,fillColor:corDias(mj.d),fillOpacity:.65}:{color:"#ffe14d",weight:1.5,opacity:.85,fillOpacity:.04});
   var tt=l.getTooltip&&l.getTooltip();if(tt&&n){var ip=infoPlano(n,true),h=esc(n)+(ip?"<small>"+esc(ip)+"</small>":"");if(tt._ultH!==h){tt._ultH=h;tt.setContent(h)}}
-  if(tt&&tt.getElement()){tt.getElement().classList.toggle("sel",!!sel);tt.getElement().classList.toggle("tem",!!rk)}})}
-function renderSide(){var el=$("mSide");if(!el||S.talSel)return;var RK=riscoTal(),info=infoTalhoes(),nomes=Object.keys(info),per=$("fPer");
+  if(tt&&tt.getElement()){tt.getElement().classList.toggle("sel",!!sel);tt.getElement().classList.toggle("tem",!!mj)}})}
+function renderSide(){var el=$("mSide");if(!el||S.talSel)return;var RK=riscoTal(),MJ=manejoTal(),info=infoTalhoes(),nomes=Object.keys(info),per=$("fPer");
   var mon=nomes.filter(function(n){return RK[n]}),pts=mon.reduce(function(a,n){return a+RK[n].n},0),alto=mon.filter(function(n){return RK[n].mx===3}).length;
-  var ord=mon.slice().sort(function(a,b){return RK[b].mx-RK[a].mx||(RK[b].ult>RK[a].ult?1:RK[b].ult<RK[a].ult?-1:0)||natCmp(a,b)}).concat(nomes.filter(function(n){return!RK[n]}).sort(natCmp));
+  var ord=mon.slice().sort(function(a,b){return RK[b].mx-RK[a].mx||(RK[b].ult>RK[a].ult?1:RK[b].ult<RK[a].ult?-1:0)||natCmp(a,b)}).concat(nomes.filter(function(n){return!RK[n]}).sort(function(a,b){return(MJ[b]?1:0)-(MJ[a]?1:0)||natCmp(a,b)}));
   el.innerHTML='<div class="sdT">Resumo · '+esc(per.options[per.selectedIndex].text)+'</div><div class="sdK"><div><b>'+pts+'</b>pontos monitorados</div><div><b>'+mon.length+'<small style="font-size:14px;color:var(--mut)">/'+nomes.length+'</small></b>talhões monitorados</div>'+
     '<div><b style="color:'+(alto?"var(--a)":"var(--fg)")+'">'+alto+'</b>talhões em nível alto</div><div><b>'+(nomes.length-mon.length)+'</b>sem monitoramento</div></div>'+
-    '<div class="sdT">Talhões</div>'+ord.map(function(n){var r=RK[n];return'<button type="button" class="sdR" data-t="'+esc(n)+'" title="Clique para ver no mapa · duplo clique abre o talhão"><span class="sq" style="'+(r?"background:"+RISCO[r.mx]+";border-color:"+RISCO[r.mx]:"")+'"></span><b>'+esc(n)+'</b><span>'+
-      (r?RISCO_TXT[r.mx]+" · "+r.n+" ponto"+(r.n>1?"s":"")+" · "+fmtD(r.ult).slice(0,5):"sem monitoramento")+'</span></button>'}).join("")||'<p class="muted">Nenhum talhão nesta fazenda.</p>';
-  el.querySelectorAll(".sdR").forEach(function(b){b.onclick=function(){fitTalNome(b.dataset.t)};b.ondblclick=function(){abrirTalhao(b.dataset.t)}})}
+    '<div class="sdT">Talhões</div>'+ord.map(function(n){var r=RK[n];return'<button type="button" class="sdR" data-t="'+esc(n)+'" title="Clique para abrir o talhão e ver os pontos"><span class="sq" style="'+(MJ[n]?"background:"+corDias(MJ[n].d)+";border-color:"+corDias(MJ[n].d):"")+'"></span><b>'+esc(n)+'</b><span>'+
+      (MJ[n]?txtDias(MJ[n].d):"sem manejo")+(r?' · <i class="dot" style="background:'+RISCO[r.mx]+'"></i>'+RISCO_TXT[r.mx]+" · "+r.n+" pt"+(r.n>1?"s":""):"")+'</span></button>'}).join("")||'<p class="muted">Nenhum talhão nesta fazenda.</p>';
+  el.querySelectorAll(".sdR").forEach(function(b){b.onclick=function(){abrirTalhao(b.dataset.t)}})}
 $("fAut").onchange=function(){renderMap();$("hAut").value=$("fAut").value;marcaFilt()};$("hAut").onchange=function(){$("fAut").value=$("hAut").value;renderHist();renderMap()};
 ["fPer","fTal","fAlvo","fModo"].forEach(function(id){$(id).onchange=function(){renderMap();lsSet("ml_"+id,$(id).value);marcaFilt()}});
 S.filtOn=false;
