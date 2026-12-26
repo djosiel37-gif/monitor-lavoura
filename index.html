@@ -865,6 +865,25 @@ details summary{cursor:pointer;margin-top:12px}
 .sheet .tt{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
 .sheet .x{border:0;background:none;font-size:24px;color:var(--mut);padding:0 4px}
 .talmode #bHeat{display:none}
+/* resumo do manejo no talhão aberto */
+#manejo{display:none}
+.talmode:not(.pick) #manejo{display:flex;flex-direction:column}
+#manejo{position:absolute;left:10px;right:10px;bottom:116px;z-index:810;max-height:max(46px,min(40%,calc(100% - 330px)));background:var(--card);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.35);overflow:hidden}
+.mjH{flex:0 0 auto;display:flex;align-items:center;gap:8px;width:100%;min-height:46px;border:0;background:none;color:var(--fg);text-align:left;padding:7px 12px;font-size:12.5px;line-height:1.25}
+.mjH span{flex:1;color:var(--mut)}.mjH b{display:block;font-size:14.5px;color:var(--fg)}
+.mjH svg{width:20px;height:20px;flex:0 0 20px;color:var(--mut);transition:transform .15s}#manejo.min .mjH svg{transform:rotate(180deg)}
+.mjL{overflow:auto;overscroll-behavior:contain;padding:0 12px 10px;border-top:1px solid var(--line)}#manejo.min .mjL{display:none}
+.mjD{position:sticky;top:0;z-index:1;background:var(--card);padding:9px 0 5px;font-size:13px;font-weight:700}.mjD small{font-weight:500;font-size:12px;color:var(--mut)}
+.mjB{display:block;width:100%;text-align:left;font:inherit;font-size:13px;line-height:1.4;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:7px 10px;margin-bottom:6px}
+button.mjB{cursor:pointer}.mjB.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.mjB .h{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}.mjB .h span{font-weight:500;font-size:12px;color:var(--mut);white-space:nowrap}
+.mjB .q{font-size:12px;color:var(--mut)}
+@media (max-width:999px){.talmode .legend{top:46px;bottom:auto}}
+@media (min-width:1000px){
+ #manejo{position:static;order:-1;flex:0 0 300px;max-height:none;border-radius:0;box-shadow:none;border-right:1px solid var(--line)}
+ .mjH{cursor:default}.mjH svg{display:none}#manejo.min .mjL{display:block}.mjL{flex:1}
+ .talmode:not(.pick) .chip{left:312px}.talmode:not(.pick) .legend{left:310px}.talmode:not(.pick) .acoes{left:300px}
+}
 .hbar{height:10px;border-radius:5px;margin:4px 0 2px;width:160px}
 .ocgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .oc{position:relative;height:100px;border:0;border-radius:12px;color:#fff;text-align:left;padding:12px;font-weight:700;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.2);display:flex;align-items:flex-start}
@@ -907,6 +926,7 @@ details summary{cursor:pointer;margin-top:12px}
   </div>
   <div class="mapwrap" id="mapwrap">
    <aside id="mSide"></aside>
+   <aside id="manejo"></aside>
    <div id="map"></div>
    <div class="chip" id="dist">Buscando GPS…</div>
    <div class="fab">
@@ -1277,7 +1297,7 @@ function header(){var b=$("hBack"),t=$("hTitle"),s=$("hSub");
 function go(v){VIEW=v;var navv=v==="ocor"?"talhoes":v==="reg"?(S.talSel?"talhoes":"hist"):v==="mapa"&&S.talSel?"talhoes":v;
   document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.v===navv)});
   document.querySelectorAll(".view").forEach(function(s){s.classList.toggle("on",s.id==="v-"+v)});
-  $("mapwrap").classList.toggle("talmode",!!S.talSel);
+  $("mapwrap").classList.toggle("talmode",!!S.talSel);$("mapwrap").classList.toggle("pick",!!S.picking);
   document.querySelector("#v-mapa .bar").classList.toggle("hide",!!S.talSel||!S.filtOn);
   if(v==="mapa"&&map){setTimeout(function(){map.invalidateSize()},50);renderMap();drawTalStyle();updDist()}
   if(v==="hist")renderHist();if(v==="talhoes")renderTalhoes();if(v==="painel")renderPainel();if(v==="plano")renderPlano();if(v==="mais"){offInfo();var nt=tilesFazenda().length;if(nt)$("offN").textContent=nt.toLocaleString("pt-BR")}
@@ -1285,7 +1305,7 @@ function go(v){VIEW=v;var navv=v==="ocor"?"talhoes":v==="reg"?(S.talSel?"talhoes
 document.querySelector("main").id="main";
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){if(b.dataset.v==="mapa"||b.dataset.v==="talhoes")S.talSel=null;go(b.dataset.v);if(b.dataset.v==="mapa")setTimeout(fitAll,90)}});
 $("hBack").onclick=function(){if(S.picking){var v=S.picking;S.picking=null;$("dist").style.background="";$("dist").style.color="";go(v);posForm();return}if(VIEW==="ocor"){fimPonto()}else if(VIEW==="reg"){go(VOLTA||"talhoes")}else if(VIEW==="mapa"&&S.talSel){var vm=S.volta;S.volta=null;S.talSel=null;if(vm){go("mapa");map.setView(vm.c,vm.z)}else go("talhoes")}else if(VIEW==="plano"){go(VOLTA_PL||"mais")}};
-function abrirTalhao(n){S.volta=VIEW==="mapa"&&!S.talSel&&map?{c:map.getCenter(),z:map.getZoom()}:null;S.talSel=n;go("mapa");fitTal()}
+function abrirTalhao(n){S.volta=VIEW==="mapa"&&!S.talSel&&map?{c:map.getCenter(),z:map.getZoom()}:null;S.talSel=n;S.mjSel=null;go("mapa");fitTal()}
 
 function seg(id,key,cb){$(id).querySelectorAll("button").forEach(function(b){b.onclick=function(){setSeg(id,b.dataset.v);S[key]=key==="nivel"?+b.dataset.v:b.dataset.v;cb&&cb()}})}
 function setSeg(id,v){$(id).querySelectorAll("button").forEach(function(b){b.classList.toggle("on",String(b.dataset.v)===String(v))})}
@@ -1349,9 +1369,56 @@ function resumoReg(r){var g=regDe(r);
   return"<b>"+esc(r.alvo)+'</b> <span class="tag">'+(TIPO[r.tipo]||"")+'</span><br><span class="dot" style="background:'+COR[r.nivel]+'"></span>'+nivTxt(r)+(r.contagem!=null&&r.presenca==null?" · "+esc(br(r.contagem))+" "+esc(r.unidade||""):"")+(r.itens&&r.itens.length?"<br>"+esc(detalhe(r)):"")+(r.acao==="recomendado"?"<br><b>Recomendado:</b> "+esc(r.produto||"")+(r.dose?" ("+esc(r.dose)+")":""):"")}
 function popup(r){return(r.posManual?'<span class="tag">marcado no mapa</span> ':"")+(r.teste?'<span class="tag" style="background:#fde3c7;color:#9a4b00">TESTE</span><br>':"")+resumoReg(r)+"<br>Talhão "+esc(r.talhao)+(r.cultura?" · "+esc(r.cultura):"")+(r.estadio&&regDe(r)!=="estadio"?" · "+esc(r.estadio):"")+"<br>"+fmtD(r.data)+(r.autorNome?" · por "+esc(r.autorNome):"")+
   (r.obs?"<br><i>"+esc(r.obs)+"</i>":"")+(r.foto?'<img src="'+r.foto+'">':"")+'<br><a href="#" data-edit="'+r.id+'">Editar</a>'}
+/* ---------- resumo do manejo do talhão ----------
+   Um bloco por manejo: mesma data, mesmo tipo e mesma pessoa. Aplicações diferentes (produto, dose, calda ou alvo) nunca se juntam. */
+var MJ_COR={monitoramento:"#1f8a43",estadio:"var(--est)",aplicacao:"var(--apl)",plantio:"var(--pla)",estande:"var(--std)"};
+function gruposManejo(t){var u=$("fAut").value,m={};
+  S.all.forEach(function(r){if(r.talhao!==t||!r.data||!doAut(r,u))return;var g=regDe(r),au=r.autorNome||"";
+    var k=JSON.stringify([r.data,g,au,!!r.teste].concat(g==="aplicacao"?[r.produto||"",r.dose||"",r.calda||"",r.alvo||""]:[]));
+    var x=m[k]=m[k]||{k:k,data:r.data,g:g,autor:au,teste:!!r.teste,rs:[],ult:""};x.rs.push(r);if(String(r.criado||"")>x.ult)x.ult=String(r.criado||"")});
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return a.data!==b.data?(a.data<b.data?1:-1):a.ult<b.ult?1:a.ult>b.ult?-1:0})}
+function nPontos(rs){return uniq(rs.map(function(r){return r.ponto||r.id})).length}
+function txtPts(n){return n+(n>1?" pontos":" ponto")}
+function media(l){return l.reduce(function(a,b){return a+b},0)/l.length}
+function resMonit(rs){var m={};rs.forEach(function(r){var k=(r.tipo||"")+"|"+r.alvo;(m[k]=m[k]||[]).push(r)});
+  return Object.keys(m).map(function(k){var l=m[k],n=nPontos(l),mx=l.reduce(function(a,r){return Math.max(a,r.nivel||0)},0),pa=l.every(function(r){return r.presenca!=null}),
+      pior=l.filter(function(r){return(r.nivel||0)===mx}),np=nPontos(pior),s,ex="";
+    if(pa){s=mx?"presente":"ausente";if(mx)ex=ESP_PA.map(function(e){var q=nPontos(l.filter(function(r){return(r.itens||[]).some(function(i){return i.alvo===e&&i.qtd>0})}));return q?e.replace(/ \(.*\)$/,"").toLowerCase()+(n>1?" em "+q:""):""}).filter(Boolean).join(", ")}
+    else{s=NIV[mx].toLowerCase();
+      if(l.length===1&&l[0].itens&&l[0].itens.length)ex=detalhe(l[0]);
+      else{var c=l.filter(function(r){return r.contagem!=null&&!(OC[r.alvo]&&!OC[r.alvo].soma&&r.itens&&r.itens.length>1)}),un=uniq(c.map(function(r){return r.unidade}));
+        if(c.length&&un.length<2)ex=(c.length>1?"média ":"")+br(Math.round(media(c.map(function(r){return r.contagem}))*10)/10)+(un[0]?" "+un[0]:"")+(c.length<l.length?" (contado em "+c.length+")":"")}}
+    if(n>1)s+=np===n?" nos "+n+" pontos":" em "+np+" de "+n+" pontos";
+    return{mx:mx,h:'<div><span class="dot" style="background:'+COR[mx]+'"></span><b>'+esc(l[0].alvo)+"</b>: "+esc(s)+(ex?" · "+esc(ex):"")+"</div>"}})
+    .sort(function(a,b){return b.mx-a.mx}).map(function(x){return x.h}).join("")}
+function resPop(rs,campo,txt){if(rs.length===1)return"<div>"+esc(txt(rs[0][campo]))+"</div>";
+  var h=rs.map(function(r){return(r[campo]||{}).ha}).filter(function(v){return v!=null}),cv=rs.map(function(r){return(r[campo]||{}).cv}).filter(function(v){return v!=null});
+  return"<div>"+(h.length?"Média "+inteiro(Math.round(media(h)))+" pl/ha"+(h.length>1?" (de "+inteiro(Math.min.apply(null,h))+" a "+inteiro(Math.max.apply(null,h))+")":""):"")+(cv.length?(h.length?" · ":"")+"CV médio "+br(Math.round(media(cv)*10)/10)+"%":"")+"</div>"}
+function resManejo(x){var rs=x.rs,r=rs[0],h="";
+  if(x.g==="monitoramento"){h=resMonit(rs);var rec=uniq(rs.filter(function(a){return a.acao==="recomendado"}).map(function(a){return(a.produto||"")+(a.dose?" ("+a.dose+")":"")}));if(rec.length)h+="<div><b>Recomendado:</b> "+esc(rec.join(", "))+"</div>"}
+  else if(x.g==="aplicacao")h="<div><b>"+esc(r.produto||"Produto não informado")+"</b>"+(r.dose?" · "+esc(r.dose):"")+(r.calda?" · calda "+esc(r.calda):"")+(r.alvo?" · alvo "+esc(r.alvo):"")+"</div>";
+  else if(x.g==="plantio")h=resPop(rs,"pla",txtPla);
+  else if(x.g==="estande")h=resPop(rs,"std",txtStd);
+  var es=uniq(rs.map(function(a){return a.estadio}));if(es.length)h+=x.g==="estadio"?"<div><b>"+esc(es.join(", "))+"</b></div>":'<div class="q">Estádio '+esc(es.join(", "))+"</div>";
+  uniq(rs.map(function(a){return a.obs})).forEach(function(o){h+="<div><i>"+esc(o)+"</i></div>"});return h}
+function pontosManejo(){if(!S.talSel||!S.mjSel)return null;var x=gruposManejo(S.talSel).filter(function(g){return g.k===S.mjSel})[0];if(!x){S.mjSel=null;return null}
+  return x.rs.filter(function(r){return r.lat!=null})}
+function renderManejo(){var el=$("manejo");if(!S.talSel)return;var gs=gruposManejo(S.talSel),h=hoje(),old=el.querySelector(".mjL"),st=old&&el.dataset.t===S.talSel?old.scrollTop:0,dia="",u=$("fAut").value,av=[],sel=S.mjSel&&gs.filter(function(g){return g.k===S.mjSel})[0];
+  if(u)av.push("Filtro ligado: só lançamentos de "+u+".");
+  if(nuvemOk()&&U&&!U.local&&!U.sup)av.push("Aqui aparecem só os seus lançamentos.");
+  el.dataset.t=S.talSel;el.classList.toggle("min",!!S.mjMin);
+  el.innerHTML='<button type="button" class="mjH" aria-expanded="'+!S.mjMin+'"><span><b>Manejo realizado</b>'+(sel?"No mapa: só "+esc(REG[sel.g])+" de "+fmtD(sel.data):gs.length?"Último: "+esc(REG[gs[0].g])+" · "+txtDias(diasEntre(gs[0].data,h)):"Nenhum manejo lançado"+(safraVista()?" nesta safra":""))+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></button>'+
+    (gs.length||av.length?'<div class="mjL">'+(av.length?'<p class="muted" style="margin:8px 0 0">'+esc(av.join(" "))+"</p>":"")+
+    gs.map(function(x,i){var n=nPontos(x.rs),mapa=x.rs.some(function(r){return r.lat!=null}),tg=mapa?"button":"div",d=x.data!==dia?'<div class="mjD">'+fmtD(x.data)+" <small>· "+txtDias(diasEntre(x.data,h))+"</small></div>":"";dia=x.data;
+      return d+"<"+tg+(mapa?' type="button" data-i="'+i+'"':"")+' class="mjB'+(x.k===S.mjSel?" on":"")+'" style="--c:'+MJ_COR[x.g]+'"><div class="h">'+esc(REG[x.g])+"<span>"+(!mapa?"sem ponto no mapa":x.k===S.mjSel?"ver todos os pontos":txtPts(n))+"</span></div>"+
+        (x.teste?'<span class="tag" style="background:#fde3c7;color:#9a4b00">TESTE</span>':"")+resManejo(x)+(x.autor?'<div class="q">por '+esc(x.autor)+"</div>":"")+"</"+tg+">"}).join("")+"</div>":"");
+  var l=el.querySelector(".mjL");if(l)l.scrollTop=st;
+  el.querySelector(".mjH").onclick=function(){if(innerWidth>=1000)return;S.mjMin=!S.mjMin;renderManejo()};
+  function mostra(k){S.mjSel=k;if(map)map.closePopup();renderMap();fitTal()}
+  el.querySelectorAll("button.mjB").forEach(function(b){b.onclick=function(){var k=gs[+b.dataset.i].k;mostra(k===S.mjSel?null:k)}})}
 function renderMap(){
-  if(!map)return;ptLayer.clearLayers();if(heatLayer){map.removeLayer(heatLayer);heatLayer=null}
-  var rs=filtrados(),modo=S.talSel?"pts":$("fModo").value;
+  var so=pontosManejo();renderManejo();if(!map)return;ptLayer.clearLayers();if(heatLayer){map.removeLayer(heatLayer);heatLayer=null}
+  var rs=so||filtrados(),modo=S.talSel?"pts":$("fModo").value;
   if(S.talSel||modo==="ambos")rs.slice().sort(function(a,b){return(a.nivel||0)-(b.nivel||0)}).forEach(function(r){L.marker([r.lat,r.lng],{icon:icone(r)}).bindPopup(popup(r)).addTo(ptLayer)});
   if(modo!=="pts"&&L.heatLayer){var hd=heatData(rs);heatLayer=L.heatLayer(hd.pts,{radius:30,blur:22,maxZoom:17,max:1,gradient:hd.grad}).addTo(map)}
   setLegend(modo!=="pts"&&!S.talSel?heatData(rs):null);drawTalStyle();renderSide();marcaFilt()
@@ -1429,9 +1496,9 @@ function imagemCalor(){
   else{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);toast("Imagem salva")}}
 function fitAll(){if(!map)return;var b=[];filtrados().forEach(function(r){b.push([r.lat,r.lng])});if(talLayer){var x=talLayer.getBounds();if(x.isValid())b.push(x.getSouthWest(),x.getNorthEast())}
   if(b.length)map.fitBounds(b,{padding:[30,30],maxZoom:17})}
-function fitTal(){if(!map||!talLayer)return;var b=null;talLayer.eachLayer(function(l){if(l.feature&&nomeTal(l.feature)===S.talSel){b=b?b.extend(l.getBounds()):L.latLngBounds(l.getBounds().getSouthWest(),l.getBounds().getNorthEast())}});
+function fitTal(){if(!map||!talLayer)return;map.invalidateSize();var b=null,pb=120+(innerWidth<1000?$("manejo").offsetHeight:0);talLayer.eachLayer(function(l){if(l.feature&&nomeTal(l.feature)===S.talSel){b=b?b.extend(l.getBounds()):L.latLngBounds(l.getBounds().getSouthWest(),l.getBounds().getNorthEast())}});
   filtrados().forEach(function(r){b=b?b.extend([r.lat,r.lng]):L.latLngBounds([r.lat,r.lng],[r.lat,r.lng])});
-  if(b)map.fitBounds(b,{paddingTopLeft:[20,50],paddingBottomRight:[60,120],maxZoom:17})}
+  if(b)map.fitBounds(b,{paddingTopLeft:[20,50],paddingBottomRight:[60,Math.max(0,Math.min(pb,map.getSize().y-130))],maxZoom:17})}
 var RISCO=["#4fae55","#e3c22b","#ef8a1f","#d7392f"],RISCO_TXT=["Sem praga","Baixo","Médio","Alto"];
 function riscoTal(){var m={};if(S.talSel)return m;filtrados().forEach(function(r){if(regDe(r)!=="monitoramento"||!r.talhao)return;var x=m[r.talhao]=m[r.talhao]||{mx:0,pts:{},ult:"",n:0};
   x.mx=Math.max(x.mx,r.nivel||0);x.pts[r.ponto||r.id]=1;if((r.data||"")>x.ult)x.ult=r.data||""});Object.keys(m).forEach(function(k){m[k].n=Object.keys(m[k].pts).length});return m}
@@ -1543,7 +1610,7 @@ function novo(m,manter){var keep=manter?{c:$("cultura").value,e:$("estadio").val
   if(keep&&m==="plantio"){$("pAlvo").value=keep.pa;$("pEsp").value=keep.pe;S.pModo=keep.pm;setSeg("pModo",S.pModo)}
   novoStd(t,keep&&m==="estande"?keep.et:null);
   setModo(m);travaCult();fillAlvos();renderGrupo();renderPla();posForm()}
-document.querySelectorAll("#acoes button").forEach(function(b){b.onclick=function(){VOLTA="mapa";S.manual=null;if(b.dataset.m==="monitoramento"){novoPonto();return}novo(b.dataset.m);go("reg")}});
+document.querySelectorAll("#acoes button").forEach(function(b){b.onclick=function(){VOLTA="mapa";S.manual=null;S.mjSel=null;if(b.dataset.m==="monitoramento"){novoPonto();return}novo(b.dataset.m);go("reg")}});
 /* ---------- monitoramento por ponto e ocorrência ---------- */
 function ehPA(a){return!!(OC[a]&&OC[a].pa)}
 function nivTxt(r){return r.presenca!=null?(r.presenca?"Presente":"Ausente"):NIV[r.nivel]}
