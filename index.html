@@ -751,6 +751,10 @@ th{color:var(--mut);font-weight:500}
 #bFilt i{display:none;position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:var(--a);border:2px solid var(--card)}#bFilt.ativo i{display:block}
 .pin{width:30px;height:30px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.5);position:relative}
 .pin svg{width:17px;height:17px}
+.pin.grp{width:36px;height:36px;border-width:3px;font:700 15px/1 system-ui,-apple-system,sans-serif;color:#fff}
+.pin.grp.esc{color:#1d2a1f}
+.popI+.popI{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.popH{font-weight:700;margin:0 0 6px}.popI+.popH{margin-top:12px}
 .pin .cam{position:absolute;top:-7px;right:-9px;width:17px;height:17px;border-radius:50%;background:#333;border:1.5px solid #fff;display:flex;align-items:center;justify-content:center}
 .pin .cam svg{width:10px;height:10px}
 .leaflet-popup-content{font-size:13px;margin:10px 12px}
@@ -1347,11 +1351,13 @@ function initMap(){
   layers.sat.addTo(map);
   ptLayer=L.layerGroup().addTo(map);
   map.on("click",function(e){if(S.picking)pickAt(e.latlng)});
+  map.getPane("tooltipPane").style.zIndex=590; /* nome do talhão por baixo dos pontos, para não cobrir o número */
+  map.on("zoomend",function(){desenhaPts(true)});
   function lbls(){var z=map.getZoom();$("map").classList.toggle("lbldet",z>=15);$("map").classList.toggle("nolbl",z<14);$("map").classList.toggle("nolbl2",z<12)}map.on("zoomend",lbls);lbls();
   map.on("moveend",function(){var m=map.getCenter();lsSet("ml_center",JSON.stringify({lat:m.lat,lng:m.lng,z:map.getZoom()}))});
   $("bLayer").onclick=function(){baseSat=!baseSat;map.removeLayer(baseSat?layers.osm:layers.sat);(baseSat?layers.sat:layers.osm).addTo(map);toast(baseSat?"Satélite":"Mapa de ruas")};
   $("bMe").onclick=function(){if(S.fix)map.setView([S.fix.lat,S.fix.lng],Math.max(map.getZoom(),16));else toast("Aguardando sinal do GPS")};
-  $("bFit").onclick=function(){if(S.talSel)fitTal();else fitAll()};
+  $("bFit").onclick=function(){map.closePopup();if(S.talSel)fitTal();else fitAll()};
   $("bList").onclick=function(){$("hTal").value=S.talSel||"";go("hist")};
 }
 function doAut(r,v){return!v||(r.autorNome||"(sem nome)")===v}
@@ -1413,14 +1419,57 @@ function renderManejo(){var el=$("manejo");if(!S.talSel)return;var gs=gruposMane
       return d+"<"+tg+(mapa?' type="button" data-i="'+i+'"':"")+' class="mjB'+(x.k===S.mjSel?" on":"")+'" style="--c:'+MJ_COR[x.g]+'"><div class="h">'+esc(REG[x.g])+"<span>"+(!mapa?"sem ponto no mapa":x.k===S.mjSel?"ver todos os pontos":txtPts(n))+"</span></div>"+
         (x.teste?'<span class="tag" style="background:#fde3c7;color:#9a4b00">TESTE</span>':"")+resManejo(x)+(x.autor?'<div class="q">por '+esc(x.autor)+"</div>":"")+"</"+tg+">"}).join("")+"</div>":"");
   var l=el.querySelector(".mjL");if(l)l.scrollTop=st;
-  el.querySelector(".mjH").onclick=function(){if(innerWidth>=1000)return;S.mjMin=!S.mjMin;renderManejo()};
+  el.querySelector(".mjH").onclick=function(){if(innerWidth>=1000)return;S.mjAuto=false;S.mjMin=!S.mjMin;renderManejo()};
   function mostra(k){S.mjSel=k;if(map)map.closePopup();renderMap();fitTal()}
   el.querySelectorAll("button.mjB").forEach(function(b){b.onclick=function(){var k=gs[+b.dataset.i].k;mostra(k===S.mjSel?null:k)}})}
+/* ---------- pontos próximos agrupados ----------
+   Pontos que ficariam um em cima do outro na tela viram um círculo com a quantidade. Recebe só os registros já filtrados. */
+var GRP_PX=34,GRP_MISTO="#37474f",ZOOM_OFF=17; /* ZOOM_OFF: último zoom do mapa baixado para usar sem internet */
+/* ocorrências lançadas no mesmo ponto são um ponto só */
+function unidades(rs){var m={};
+  rs.forEach(function(r){var k=(r.ponto||r.id)+"|"+r.lat+"|"+r.lng;(m[k]=m[k]||{k:k,lat:r.lat,lng:r.lng,rs:[]}).rs.push(r)});
+  return Object.keys(m).map(function(k){m[k].rs.sort(function(a,b){return(b.nivel||0)-(a.nivel||0)});return m[k]})}
+function agrupa(us,z){
+  var ns=us.map(function(u){var p=map.project([u.lat,u.lng],z);return{x:p.x,y:p.y,us:[u]}}),n;
+  do{n=ns.length;ns=ns.reduce(function(out,a){
+    for(var i=0;i<out.length;i++){var b=out[i],dx=a.x-b.x,dy=a.y-b.y;
+      if(dx*dx+dy*dy<GRP_PX*GRP_PX){var na=a.us.length,nb=b.us.length;b.x=(b.x*nb+a.x*na)/(na+nb);b.y=(b.y*nb+a.y*na)/(na+nb);b.us=b.us.concat(a.us);return out}}
+    out.push(a);return out},[])}while(ns.length<n);
+  return ns}
+function regsDe(us){return us.reduce(function(a,u){return a.concat(u.rs)},[])}
+/* cor: pior nível do monitoramento; um tipo só usa a cor do tipo; tipos diferentes juntos ficam em cinza-escuro com a borda no pior nível */
+function iconeGrupo(us){var rs=regsDe(us),mo=rs.filter(function(r){return regDe(r)==="monitoramento"}),pior=mo.reduce(function(a,r){return Math.max(a,r.nivel||0)},0),
+    misto=uniq(rs.map(regDe)).length>1,bg=misto?GRP_MISTO:mo.length?COR[pior]:corReg(rs[0]);
+  return L.divIcon({className:"",iconSize:[36,36],iconAnchor:[18,18],popupAnchor:[0,-17],
+    html:'<div class="pin grp'+(!misto&&mo.length&&(pior===1||pior===2)?" esc":"")+'" style="background:'+bg+(misto&&mo.length?";border-color:"+COR[pior]:"")+'">'+us.length+'</div>'})}
+/* lista separada por manejo (data e tipo), do mais novo para o mais antigo */
+function popupLista(rs){var ult="";
+  return rs.slice().sort(function(a,b){return a.data!==b.data?(a.data<b.data?1:-1):natCmp(regDe(a),regDe(b))||(b.nivel||0)-(a.nivel||0)}).map(function(r){
+    var k=r.data+regDe(r),h=k!==ult?'<div class="popH">'+esc(REG[regDe(r)])+" · "+fmtD(r.data)+"</div>":"";ult=k;return h+'<div class="popI">'+popup(r)+"</div>"}).join("")}
+/* no celular, recolhe o painel do manejo enquanto o balão está aberto; TOPO e BASE são as faixas do mapa cobertas pelos avisos e botões */
+var TOPO=112,BASE=195;
+function popOpt(){var m=S.talSel&&innerWidth<1000;return m?{maxHeight:Math.max(110,Math.min(260,map.getSize().y-TOPO-BASE-25)),autoPanPaddingTopLeft:[8,TOPO],autoPanPaddingBottomRight:[62,BASE]}:{maxHeight:260,autoPanPaddingTopLeft:[8,60],autoPanPaddingBottomRight:[62,S.talSel?120:10]}}
+function recolheManejo(abriu){if(!S.talSel||innerWidth>=1000)return;
+  if(abriu&&!S.mjMin){S.mjMin=S.mjAuto=true;renderManejo()}else if(!abriu&&S.mjAuto){S.mjMin=S.mjAuto=false;renderManejo()}}
+function abreGrupo(mk,us){var z=map.getZoom(),mx=navigator.onLine===false?ZOOM_OFF:map.getMaxZoom();
+  for(var q=Math.floor(z)+1;q<=mx;q++)if(agrupa(us,q).length>1){
+    /* centraliza na parte do mapa que o painel do manejo não cobre */
+    var c=map.project(L.latLngBounds(us.map(function(u){return[u.lat,u.lng]})).getCenter(),q),pb=S.talSel?120+(innerWidth<1000?$("manejo").offsetHeight-TOPO:-60):0;
+    map.setView(map.unproject(c.add([0,pb/2]),q),q);return}
+  /* nem no zoom máximo separa: mostra a lista */
+  mk.bindPopup(popupLista(regsDe(us)),popOpt()).openPopup()}
+function desenhaPts(manter){var ab=manter?S.popK:null;ptLayer.clearLayers();
+  agrupa(S.pts||[],map.getZoom()).forEach(function(n){var u=n.us[0],k=n.us.map(function(x){return x.k}).join(),mk;
+    if(n.us.length===1){mk=L.marker([u.lat,u.lng],{icon:icone(u.rs[0])}).bindPopup(u.rs.length>1?popupLista(u.rs):popup(u.rs[0]),popOpt())}
+    else{mk=L.marker(map.unproject([n.x,n.y],map.getZoom()),{icon:iconeGrupo(n.us),zIndexOffset:500,title:n.us.length+" pontos"});mk.on("click",function(){if(!mk.getPopup())abreGrupo(mk,n.us)})}
+    mk.on("popupopen",function(){S.popK=k;recolheManejo(true)}).on("popupclose",function(){S.popK=null;recolheManejo(false)}).addTo(ptLayer);
+    if(ab===k&&n.us.length===1)mk.openPopup()})}
 function renderMap(){
   var so=pontosManejo();renderManejo();if(!map)return;ptLayer.clearLayers();if(heatLayer){map.removeLayer(heatLayer);heatLayer=null}
   var rs=so||filtrados(),modo=S.talSel?"pts":$("fModo").value;
-  if(S.talSel||modo==="ambos")rs.slice().sort(function(a,b){return(a.nivel||0)-(b.nivel||0)}).forEach(function(r){L.marker([r.lat,r.lng],{icon:icone(r)}).bindPopup(popup(r)).addTo(ptLayer)});
-  if(modo!=="pts"&&L.heatLayer){var hd=heatData(rs);heatLayer=L.heatLayer(hd.pts,{radius:30,blur:22,maxZoom:17,max:1,gradient:hd.grad}).addTo(map)}
+  S.pts=S.talSel||modo==="ambos"?unidades(rs):[];desenhaPts();
+  /* com o mapa escondido (tamanho zero) a camada de calor dá erro e o app abre sem talhões; ela é desenhada quando a tela do mapa abre */
+  if(modo!=="pts"&&L.heatLayer&&$("map").offsetWidth&&$("map").offsetHeight){map.invalidateSize({pan:false});var hd=heatData(rs);heatLayer=L.heatLayer(hd.pts,{radius:30,blur:22,maxZoom:17,max:1,gradient:hd.grad}).addTo(map)}
   setLegend(modo!=="pts"&&!S.talSel?heatData(rs):null);drawTalStyle();renderSide();marcaFilt()
 }
 /* ---------- mapa de calor ---------- */
